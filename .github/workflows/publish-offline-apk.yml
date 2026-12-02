@@ -52,7 +52,7 @@ jobs:
           (cd dist/source && zip -qr ../BYD-COMMAND-ASSIST-source.zip .)
           apk=$(find app/build/outputs/apk/release -name '*.apk' -print -quit)
           gh release create v1.3.0-offline-prototype "$apk" dist/BYD-COMMAND-ASSIST-source.zip dist/SHA256SUMS.txt dist/apk-details.txt \
-            --target 4c84e6a \
+            --target 4c84e6a046f656495148d33188ffa82f478e3306 \
             --title 'BYD COMMAND ASSIST — offline prototype' \
             --prerelease \
             --notes-file OFFLINE-RELEASE-NOTES.md
