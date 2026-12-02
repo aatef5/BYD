@@ -391,6 +391,14 @@ class WheelKeyService : AccessibilityService(), GreetingHost {
      * a separately tracked flag, since a conversation can also end on its own (silence, "stop").
      */
     private fun onTriggerPressed() {
+        startActivity(Intent(this, com.bydassistantng.offline.OfflineActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
+            putExtra("RECORD", true)
+        })
+    }
+
+    // Retained upstream implementation for source history; the offline trigger never calls it.
+    private fun unusedOnlineTrigger() {
         when {
             liveConversationController.inConversation -> liveConversationController.endConversation()
             audioRecorder.isRecording -> {

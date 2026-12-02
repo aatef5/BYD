@@ -175,3 +175,11 @@ release-assets/
 
 signing.properties
 *.keystore
+
+# Downloaded by tools/prepare-offline.ps1, kept out of Git history.
+.offline-cache/
+app/src/main/assets/model-ar/
+app/src/main/assets/model-en/
+app/src/main/assets/chat/
+app/src/main/assets/licenses/
+app/src/main/cpp/llama.cpp/

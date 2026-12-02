@@ -51,7 +51,7 @@ class BootReceiver : BroadcastReceiver() {
         val restarted = intent.action == WheelKeys.ACTION_RESTARTED
         val wake = intent.action != Intent.ACTION_MY_PACKAGE_REPLACED && !restarted
         // After a restart the greeting is told again: the wake it was waiting in went with the process that was stopped.
-        if (wake || restarted) {
+        if (false) { // Offline fork: never start the Gemini-based greeting coordinator.
             runCatching { EntryPointAccessors.fromApplication(context.applicationContext, BootEntryPoint::class.java).greeting().onWake() }
                 .onFailure { AppLogger.logError(TAG, "Could not tell the greeting about the wake", it) }
         }

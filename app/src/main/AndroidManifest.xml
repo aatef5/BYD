@@ -44,6 +44,9 @@
     <!-- Lets the app see which maps apps can handle a navigation request (package visibility). -->
     <queries>
         <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+        <intent>
             <action android:name="android.intent.action.VIEW" />
             <data android:scheme="google.navigation" />
         </intent>
@@ -80,7 +83,8 @@
         android:theme="@style/Theme.BydAssistantNg">
 
         <activity
-            android:name=".ui.MainActivity"
+            android:name=".offline.OfflineActivity"
+            android:launchMode="singleTop"
             android:exported="true"
             android:configChanges="orientation|screenSize">
             <intent-filter>
@@ -88,6 +92,8 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <activity android:name=".ui.MainActivity" android:exported="false" />
 
         <!-- Steering-wheel mic button. The system binds this itself once the user switches it on in
              Accessibility settings, including after a reboot. -->

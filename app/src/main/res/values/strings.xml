@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">BYD Assistant NG</string>
+    <string name="app_name" translatable="false">BYD COMMAND ASSIST</string>
     <string name="wheel_key_service_name">BYD Assistant NG steering-wheel button</string>
     <string name="wheel_key_service_description">Lets BYD Assistant NG start listening when you press the microphone button on the steering wheel. It only watches that one button; it does not read the screen or anything you type.</string>
 

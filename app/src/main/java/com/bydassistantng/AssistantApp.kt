@@ -17,7 +17,6 @@ import javax.inject.Inject
 @HiltAndroidApp
 class AssistantApp : Application() {
 
-    @Inject lateinit var updateManager: UpdateManager
 
     // Which apps are playing media (the radio is not an Android player); started with the app, see [MediaSources].
     @Inject lateinit var mediaSources: MediaSources
@@ -25,7 +24,6 @@ class AssistantApp : Application() {
     // Just injecting this triggers TextToSpeechEngine's constructor, which starts the (now
     // bounded, but still worth starting early) async engine-init wait during idle app startup
     // instead of mid-conversation on the very first spoken reply.
-    @Inject lateinit var ttsEngine: TextToSpeechEngine
 
     // Everything the app creates from this context (strings, notifications) follows the app language.
     override fun attachBaseContext(base: Context) {
@@ -48,6 +46,6 @@ class AssistantApp : Application() {
         // the app), make sure the wheel button is actually live. Waits a few seconds, so off the main thread.
         Thread { WheelKeys.ensureServiceRunning(this) }.start()
         Thread { mediaSources.start() }.start()
-        updateManager.start()
+        // This fork is offline: no update checks, API clients, or greeting generation at startup.
     }
 }

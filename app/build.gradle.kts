@@ -83,7 +83,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.bydassistantng"
+        applicationId = "com.bydcommandassist"
         minSdk = 24
         targetSdk = 37
         versionCode = versionCodeFor(null)
@@ -187,6 +187,8 @@ androidComponents {
 }
 
 dependencies {
+    implementation("com.alphacephei:vosk-android:0.3.47")
+    implementation("net.java.dev.jna:jna:5.13.0@aar")
     implementation(libs.dadb)
     implementation(libs.androidx.compose.material.icons.extended)
     implementation(libs.okhttp)
