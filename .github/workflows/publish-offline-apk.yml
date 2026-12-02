@@ -1,0 +1,58 @@
+name: Publish verified offline APK
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Download successful build APK
+        uses: actions/download-artifact@v4
+        with:
+          name: BYD-COMMAND-ASSIST-APK
+          path: app/build/outputs/apk/release
+          run-id: '46866389202'
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Download matching source
+        uses: actions/download-artifact@v4
+        with:
+          name: BYD-COMMAND-ASSIST-SOURCE
+          path: dist/source
+          run-id: '46866389202'
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Verify APK signature and identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk=$(find app/build/outputs/apk/release -name '*.apk' -print -quit)
+          signer=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
+          aapt=$(find "$ANDROID_HOME/build-tools" -name aapt2 | sort -V | tail -1)
+          "$signer" verify --verbose --print-certs "$apk"
+          "$aapt" dump badging "$apk" | tee dist/apk-details.txt
+          grep -q "package: name='com.bydcommandassist'" dist/apk-details.txt
+          grep -q "application-label:'BYD COMMAND ASSIST'" dist/apk-details.txt
+          sha256sum "$apk" > dist/SHA256SUMS.txt
+      - name: Verify offline models and engines
+        shell: pwsh
+        run: ./tools/verify-offline-apk.ps1
+      - name: Package source and publish prerelease
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          (cd dist/source && zip -qr ../BYD-COMMAND-ASSIST-source.zip .)
+          apk=$(find app/build/outputs/apk/release -name '*.apk' -print -quit)
+          gh release create v1.3.0-offline-prototype "$apk" dist/BYD-COMMAND-ASSIST-source.zip dist/SHA256SUMS.txt dist/apk-details.txt \
+            --target 4c84e6a \
+            --title 'BYD COMMAND ASSIST — offline prototype' \
+            --prerelease \
+            --notes-file OFFLINE-RELEASE-NOTES.md
