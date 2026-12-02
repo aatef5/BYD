@@ -24,7 +24,10 @@ jobs:
         shell: pwsh
         run: ./tools/prepare-offline.ps1
       - name: Install Android build tools
-        run: sdkmanager 'platforms;android-37' 'build-tools;37.0.0' 'ndk;27.2.12479018' 'cmake;3.22.1'
+        run: |
+          sdkmanager --list --channel=3 | grep -E 'platforms;|build-tools;|cmdline-tools;' || true
+          sdkmanager 'ndk;27.2.12479018' 'cmake;3.22.1'
+          # AGP provisions its matching compile SDK and build-tools from its current repository schema.
       - name: Build and test
         run: |
           chmod +x gradlew
