@@ -1,7 +1,8 @@
 # Build status — 2 December 2026
 
-The APK has **not** been built. No GitHub repository or workflow run has been created.
-The source is an uncompiled prototype; it is not a verified installable release.
+The project is uploaded to https://github.com/aatef5/BYD and its cloud APK workflow is running.
+For the current compilation result and downloadable artifacts, check the repository's Actions tab.
+It remains a prototype pending a successful build and device testing.
 
 ## Completed source changes
 
@@ -26,7 +27,5 @@ The source is an uncompiled prototype; it is not a verified installable release.
 
 ## Required next step
 
-Connect GitHub access so the prepared project can be pushed to a separate repository and the
-`BYD COMMAND ASSIST APK` workflow can run. Build failures must be fixed and the successful artifact
-verified before presenting an APK as available. This is a remote-build workaround; office network
-settings are not modified.
+Fix cloud build failures and verify the successful artifact before presenting an APK as available.
+This is a remote-build workaround; office network settings are not modified.

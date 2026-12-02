@@ -36,7 +36,7 @@ required before calling this a working release. No content is written to SYNC.
 4. Download the `BYD-COMMAND-ASSIST-APK` artifact from the successful run and extract its `.apk`.
 5. Keep the matching source archive with any APK you distribute, in accordance with GPL-3.0.
 
-No GitHub repository or Actions run has been created until GitHub access is connected and a push succeeds.
+The configured project repository is https://github.com/aatef5/BYD. See its Actions tab for the latest build.
 The initial workflow uses the upstream project's fallback debug signing for an installable prototype.
 Different clean CI runs can use different keys; reinstalling such a build may require uninstalling the
 previous prototype, deleting its data. Set up a stable release keystore before distributing updates.
