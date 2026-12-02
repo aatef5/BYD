@@ -45,7 +45,7 @@ For a local build with JDK 21 and the Android SDK on a network that permits the 
 
 ```powershell
 ./tools/prepare-offline.ps1
-./gradlew.bat :app:testReleaseUnitTest :app:assembleRelease
+./gradlew.bat :app:testDebugUnitTest :app:assembleRelease
 ./tools/verify-offline-apk.ps1
 ```
 

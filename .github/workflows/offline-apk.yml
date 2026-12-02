@@ -20,9 +20,25 @@ jobs:
           packages: platform-tools
           log-accepted-android-sdk-licenses: false
       - uses: gradle/actions/setup-gradle@v4
+      - name: Restore offline model cache
+        id: offline-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            app/src/main/assets
+            app/src/main/cpp/llama.cpp
+          key: offline-models-${{ runner.os }}-${{ hashFiles('tools/prepare-offline.ps1') }}
       - name: Prepare bundled offline models and native engine
         shell: pwsh
         run: ./tools/prepare-offline.ps1
+      - name: Cache prepared offline models
+        if: steps.offline-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            app/src/main/assets
+            app/src/main/cpp/llama.cpp
+          key: ${{ steps.offline-cache.outputs.cache-primary-key }}
       - name: Install Android build tools
         run: |
           sdkmanager --list --channel=3 | grep -E 'platforms;|build-tools;|cmdline-tools;' || true
@@ -31,7 +47,7 @@ jobs:
       - name: Build and test
         run: |
           chmod +x gradlew
-          ./gradlew :app:testReleaseUnitTest :app:assembleRelease --stacktrace
+          ./gradlew :app:testDebugUnitTest :app:assembleRelease --stacktrace
       - name: Verify packaged offline features
         shell: pwsh
         run: ./tools/verify-offline-apk.ps1

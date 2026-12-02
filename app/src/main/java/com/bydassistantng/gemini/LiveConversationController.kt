@@ -375,13 +375,8 @@ class LiveConversationController @Inject constructor(
 
     private fun keepConnectionWarm() {
         keepWarmJob?.cancel()
-        liveClient.preconnect()
-        keepWarmJob = scope.launch {
-            repeat(KEEP_WARM_REFRESHES) {
-                delay(KEEP_WARM_INTERVAL_MS)
-                if (!conversationActive) liveClient.preconnect()
-            }
-        }
+        // The offline fork never warms or opens a connection to Gemini.
+        keepWarmJob = null
     }
 
     init {
