@@ -1,8 +1,9 @@
 # Build status — 2 December 2026
 
-The project is uploaded to https://github.com/aatef5/BYD and its cloud APK workflow is running.
-For the current compilation result and downloadable artifacts, check the repository's Actions tab.
-It remains a prototype pending a successful build and device testing.
+The APK is built and published at https://github.com/aatef5/BYD/releases/tag/v1.3.0-offline-prototype.
+Verified app source commit: `4c84e6a046f656495148d33188ffa82f478e3306`.
+The build/unit-test run and subsequent signature/package verification passed on GitHub.
+It remains an experimental prototype pending device testing.
 
 ## Completed source changes
 
@@ -21,11 +22,16 @@ It remains a prototype pending a successful build and device testing.
 - Android manifest and all resource XML parsing: passed.
 - Git whitespace validation: passed.
 - Gradle invocation: blocked by the office network's download filter.
-- Standalone Kotlin/JUnit test attempt: blocked; downloaded JAR URLs returned HTML filter pages.
-  No unit tests were executed successfully.
-- Android/Kotlin compilation, JNI compilation, APK signature/install checks and vehicle testing: pending.
+- Standalone local Kotlin/JUnit test attempt: blocked by office filtering.
+- Cloud `:app:testDebugUnitTest :app:assembleRelease`: passed, run 46866389202.
+- Android/Kotlin and JNI compilation: passed in the cloud build.
+- APK Signature Scheme v2 verification: passed with Android debug signing.
+- APK label `BYD COMMAND ASSIST`, package `com.bydcommandassist`, arm64 and all bundled models: verified.
+- Release publication: passed, run 46868634389.
+- Physical installation, vehicle behavior, runtime memory and dialect quality: not tested here.
 
 ## Required next step
 
-Fix cloud build failures and verify the successful artifact before presenting an APK as available.
-This is a remote-build workaround; office network settings are not modified.
+Download the prerelease APK and test on the intended head unit while parked. The APK includes the
+speech and chat models; offline spoken replies additionally require an installed local TTS voice.
+This remote build did not modify office network settings.

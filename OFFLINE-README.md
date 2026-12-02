@@ -6,10 +6,10 @@ Initial target: BYD Qin Plus 2023, DiLink 3. Target languages: English and Egypt
 
 ## Status
 
-Source prototype. The APK has not been compiled or tested on a vehicle in this environment.
-The office network blocks the Gradle distribution. `.github/workflows/offline-apk.yml` provides
-a build on GitHub's servers. A successful workflow, package verification and on-car testing are
-required before calling this a working release. No content is written to SYNC.
+Experimental APK published at https://github.com/aatef5/BYD/releases/tag/v1.3.0-offline-prototype.
+The cloud build, unit-test task, native compilation, offline package checks and APK signature verification
+passed. No vehicle installation or runtime testing has been performed here. The office network blocks
+local build dependencies, so GitHub's servers produced the APK. No content is written to SYNC.
 
 ## Offline behavior
 
