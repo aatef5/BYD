@@ -27,7 +27,7 @@ local build dependencies, so GitHub's servers produced the APK. No content is wr
   entry point does not invoke Gemini, web search, update checks or online greetings. This is not an
   OS-enforced network sandbox. Streaming media and online maps in other apps still need their own internet.
 
-## Build outside the office laptop
+## Build outside
 
 1. Create a separate GitHub repository and push this project to its `main` branch.
 2. Open Actions → BYD COMMAND ASSIST APK → Run workflow (a push to main also runs it).
