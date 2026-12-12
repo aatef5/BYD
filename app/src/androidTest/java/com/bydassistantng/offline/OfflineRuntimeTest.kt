@@ -24,9 +24,21 @@ class OfflineRuntimeTest {
     }
 
     @Test fun offlineVolumeCommandUsesLocalDispatcher() = runBlocking {
+        val audio = context.getSystemService(android.content.Context.AUDIO_SERVICE) as android.media.AudioManager
+        val target = (audio.getStreamVolume(android.media.AudioManager.STREAM_MUSIC) - 2).coerceAtLeast(0)
         val answer = session().handleRecognizedText("volume down")
         assertTrue(answer.isNotBlank())
-        assertTrue("Expected volume read-back, got: $answer", answer.contains("confirmed", true))
+        val actual = audio.getStreamVolume(android.media.AudioManager.STREAM_MUSIC)
+        // Automotive images can refuse stream-volume writes. Verify the app reports the real
+        // read-back, rather than requiring an unsupported emulator operation or inventing success.
+        if (actual == target) {
+            assertTrue("Expected confirmed volume $target, got: $answer", answer.contains("confirmed", true))
+        } else {
+            assertTrue("Expected an honest refusal for requested $target / actual $actual, got: $answer",
+                answer.contains("did not apply", true) && answer.contains("asked for $target") &&
+                    answer.contains("volume is $actual"))
+        }
+        android.util.Log.i("OfflineRuntimeTest", "Volume request=$target actual=$actual fixed=${audio.isVolumeFixed}: $answer")
     }
 
     @Test fun bundledEnglishAndArabicSpeechModelsInitialize() {
