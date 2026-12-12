@@ -29,6 +29,21 @@ class OfflineRuntimeTest {
         assertTrue("Expected volume read-back, got: $answer", answer.contains("confirmed", true))
     }
 
+    @Test fun bundledEnglishAndArabicSpeechModelsInitialize() {
+        val backend = session()
+        val unpack = OfflineSession::class.java.getDeclaredMethod("unpack", String::class.java)
+        unpack.isAccessible = true
+        for (name in listOf("model-en", "model-ar")) {
+            val directory = unpack.invoke(backend, name) as java.io.File
+            Model(directory.absolutePath).use { model ->
+                Recognizer(model, 16000f).use { recognizer ->
+                    recognizer.acceptWaveForm(ByteArray(3200), 3200)
+                    assertTrue(recognizer.finalResult.contains("text"))
+                }
+            }
+        }
+    }
+
     @Test fun bundledConversationModelRunsOnDevice() = runBlocking {
         val answer = session().handleRecognizedText("Say hello briefly.")
         assertTrue(answer.isNotBlank())
