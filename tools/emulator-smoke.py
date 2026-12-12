@@ -47,7 +47,7 @@ def tap(node):
 
 def button(prefix):
     for node in nodes():
-        if node.attrib.get('text', '').startswith(prefix):
+        if node.attrib.get('text', '').casefold().startswith(prefix.casefold()):
             tap(node)
             return
     raise RuntimeError(f'Button not visible: {prefix}')
@@ -66,6 +66,8 @@ def send(text):
     button('Send')
 
 try:
+    adb('shell', 'wm', 'size', '1920x1080')
+    adb('shell', 'wm', 'density', '160')
     (OUT / 'device-properties.txt').write_text(adb('shell', 'getprop'))
     installed = adb('install', '--user', '0', '-r', 'test-apk/assistant.apk', check=False)
     (OUT / 'install.txt').write_text(installed)
