@@ -187,10 +187,11 @@ class OfflineSession @Inject constructor(
         OfflineCommands.Action.Unclear -> words("Please say one clear car command.", "قول أمر واحد واضح للعربية، زي شغل التكييف.")
         null -> withContext(Dispatchers.Default) {
             val model = File(unpack("chat"), "model.gguf")
+            val dialect = preferences.arabicDialect.first().promptName ?: "Egyptian colloquial Arabic"
             fun clean(value: String) = value.replace(Regex("<\\|[^>]*\\|>"), "").take(700)
             val prompt = buildString {
                 append("<|im_start|>system\nYou are BYD COMMAND ASSIST, an offline assistant. Never claim you changed the car: this conversation cannot execute commands. ")
-                append(words("Reply briefly in English.", "Reply briefly in Egyptian colloquial Arabic, العامية المصرية."))
+                append(words("Reply briefly in English.", "Reply briefly in $dialect. Use natural colloquial Arabic when appropriate."))
                 append("<|im_end|>\n")
                 history.forEach { (user, assistant) ->
                     append("<|im_start|>user\n${clean(user)}<|im_end|>\n<|im_start|>assistant\n${clean(assistant)}<|im_end|>\n")

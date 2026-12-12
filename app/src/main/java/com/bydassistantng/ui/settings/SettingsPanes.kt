@@ -148,7 +148,7 @@ internal fun AssistantPane(viewModel: SettingsViewModel) {
                 ChoiceSetting(
                     title = stringResource(R.string.voice_title),
                     subtitle = stringResource(R.string.voice_hint),
-                    value = if (assistantVoice.isBlank()) stringResource(R.string.voice_default) else assistantVoice,
+                    value = "Android TTS",
                     onClick = { runCatching { context.startActivity(android.content.Intent("com.android.settings.TTS_SETTINGS")) } },
                 )
             }

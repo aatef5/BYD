@@ -115,7 +115,7 @@
     <string name="app_language_polish">Polski</string>
     <string name="app_language_indonesian">Bahasa Indonesia</string>
     <string name="assistant_language_title">Reply language</string>
-    <string name="assistant_language_hint">The language the assistant answers in. Auto follows the language you speak.</string>
+    <string name="assistant_language_hint">Offline recognition and reply language. Auto follows the app language; choose Arabic or English for speech recognition.</string>
     <string name="language_auto">Auto</string>
     <string name="language_english">English</string>
     <string name="language_arabic">Arabic</string>
@@ -132,7 +132,7 @@
     <string name="dialect_msa">Modern Standard</string>
     <string name="voice_title">Voice</string>
     <string name="voice_default">Default</string>
-    <string name="voice_hint">The assistant\'s voice. Takes effect on the next conversation — start one and listen.</string>
+    <string name="voice_hint">Opens Android speech settings. Spoken replies require an installed offline voice; otherwise replies appear as text.</string>
     <string name="web_search_title">Web search</string>
     <string name="web_search_desc">Lets the assistant look things up on Google — news, weather, scores, prices — when you ask something it can\'t answer itself. What you ask is sent to Google Search. Takes effect on the next conversation.</string>
     <string name="web_search_note">Requires a paid Gemini plan (billing enabled on your API key). On a free key Google refuses it, and the assistant carries on without searching.</string>
@@ -383,7 +383,7 @@
     <string name="about_libraries_title">Built with open-source software</string>
     <string name="about_libraries_body">Kotlin and kotlinx.serialization, AndroidX and Jetpack Compose, OkHttp, Dagger Hilt and Dadb — all open source under the Apache License 2.0. The licence texts are available from each project.</string>
 
-    <string name="cat_assistant_desc">The key, the language and voice, and web search</string>
+    <string name="cat_assistant_desc">Offline models, recognition language and speech output</string>
     <string name="cat_conversation_desc">How a turn starts and ends</string>
     <string name="cat_memory_desc">What it keeps between conversations</string>
     <string name="cat_sound">Sound</string>
@@ -418,7 +418,7 @@
     <string name="step_more">More</string>
     <string name="wheel_button_row">Microphone button</string>
     <string name="autostart_notice">Auto-start after reboot isn\'t confirmed. Open the head unit\'s auto-start screen and switch this app\'s toggle off, or the assistant can stop working after the car sleeps or restarts.</string>
-    <string name="status_assistant">Key saved · %1$s</string>
+    <string name="status_assistant">Offline · %1$s</string>
     <string name="status_no_key">No Gemini key yet</string>
     <string name="status_talk_over_on">Talk over it: on</string>
     <string name="status_talk_over_off">Talk over it: off</string>

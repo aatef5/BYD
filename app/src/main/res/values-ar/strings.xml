@@ -114,7 +114,7 @@
     <string name="app_language_polish">Polski</string>
     <string name="app_language_indonesian">Bahasa Indonesia</string>
     <string name="assistant_language_title">لغة الرد</string>
-    <string name="assistant_language_hint">اللغة التي يجيب بها المساعد. «تلقائي» يتبع اللغة التي تتحدث بها.</string>
+    <string name="assistant_language_hint">لغة التعرف على الكلام والرد بدون إنترنت. «تلقائي» يتبع لغة التطبيق؛ اختر العربية أو الإنجليزية للتعرف على الكلام.</string>
     <string name="language_auto">تلقائي</string>
     <string name="language_english">الإنجليزية</string>
     <string name="language_arabic">العربية</string>
@@ -131,7 +131,7 @@
     <string name="dialect_msa">الفصحى</string>
     <string name="voice_title">الصوت</string>
     <string name="voice_default">الافتراضي</string>
-    <string name="voice_hint">صوت المساعد. يسري التغيير في المحادثة التالية — ابدأ محادثة واستمع.</string>
+    <string name="voice_hint">يفتح إعدادات النطق في أندرويد. الرد الصوتي يحتاج صوتًا مثبتًا يعمل بدون إنترنت، وإلا يظهر الرد كنص.</string>
     <string name="web_search_title">البحث على الويب</string>
     <string name="web_search_desc">يتيح للمساعد البحث في Google — الأخبار والطقس والنتائج والأسعار — عندما تسأله عما لا يعرفه. ما تسأل عنه يُرسل إلى بحث Google. يسري التغيير في المحادثة التالية.</string>
     <string name="web_search_note">يتطلب خطة Gemini مدفوعة (تفعيل الفوترة لمفتاح API). مع مفتاح مجاني ترفضه Google ويتابع المساعد دون بحث.</string>
@@ -382,7 +382,7 @@
     <string name="about_libraries_title">مبني بمكوّنات مفتوحة المصدر</string>
     <string name="about_libraries_body">Kotlin وkotlinx.serialization وAndroidX وJetpack Compose وOkHttp وDagger Hilt وDadb — جميعها مفتوحة المصدر بموجب رخصة Apache 2.0. نصوص التراخيص متاحة لدى كل مشروع.</string>
 
-    <string name="cat_assistant_desc">المفتاح واللغة والصوت والبحث على الويب</string>
+    <string name="cat_assistant_desc">النماذج المحلية ولغة التعرف على الكلام والرد الصوتي</string>
     <string name="cat_conversation_desc">كيف يبدأ دورك في الكلام وينتهي</string>
     <string name="cat_memory_desc">ما يحتفظ به بين المحادثات</string>
     <string name="cat_sound">الصوت</string>
@@ -417,7 +417,7 @@
     <string name="step_more">أكثر</string>
     <string name="wheel_button_row">زر الميكروفون</string>
     <string name="autostart_notice">لم يتأكد التشغيل التلقائي بعد إعادة التشغيل. افتح شاشة التشغيل التلقائي في الوحدة وأطفئ مفتاح هذا التطبيق، وإلا قد يتوقف المساعد عن العمل بعد نوم السيارة أو إعادة تشغيلها.</string>
-    <string name="status_assistant">المفتاح محفوظ · %1$s</string>
+    <string name="status_assistant">بدون إنترنت · %1$s</string>
     <string name="status_no_key">لا يوجد مفتاح Gemini بعد</string>
     <string name="status_talk_over_on">مقاطعة المساعد: مفعّلة</string>
     <string name="status_talk_over_off">مقاطعة المساعد: متوقفة</string>
