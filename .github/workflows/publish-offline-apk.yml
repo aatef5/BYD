@@ -1,6 +1,13 @@
 name: Publish verified offline APK
 on:
   workflow_dispatch:
+    inputs:
+      build_run_id:
+        required: true
+        type: string
+      verification_run_id:
+        required: true
+        type: string
 permissions:
   contents: write
   actions: read
@@ -10,6 +17,19 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+      - name: Require matching successful build and automotive runtime checks
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BUILD_RUN: ${{ inputs.build_run_id }}
+          VERIFY_RUN: ${{ inputs.verification_run_id }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$BUILD_RUN" > build-run.json
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$VERIFY_RUN" > verify-run.json
+          jq -e '.conclusion == "success" and .path == ".github/workflows/offline-apk.yml"' build-run.json
+          jq -e '.conclusion == "success" and .path == ".github/workflows/verify-original-ui.yml"' verify-run.json
+          test "$(jq -r .head_sha build-run.json)" = "$(jq -r .head_sha verify-run.json)"
+          echo "BUILD_SHA=$(jq -r .head_sha build-run.json)" >> "$GITHUB_ENV"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -19,14 +39,14 @@ jobs:
         with:
           name: BYD-COMMAND-ASSIST-APK
           path: app/build/outputs/apk/release
-          run-id: '46866389202'
+          run-id: ${{ inputs.build_run_id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
       - name: Download matching source
         uses: actions/download-artifact@v4
         with:
           name: BYD-COMMAND-ASSIST-SOURCE
           path: dist/source
-          run-id: '46866389202'
+          run-id: ${{ inputs.build_run_id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
       - name: Verify APK signature and identity
         shell: bash
@@ -51,8 +71,8 @@ jobs:
           set -euo pipefail
           (cd dist/source && zip -qr ../BYD-COMMAND-ASSIST-source.zip .)
           apk=$(find app/build/outputs/apk/release -name '*.apk' -print -quit)
-          gh release create v1.3.0-offline-prototype "$apk" dist/BYD-COMMAND-ASSIST-source.zip dist/SHA256SUMS.txt dist/apk-details.txt \
-            --target 4c84e6a046f656495148d33188ffa82f478e3306 \
-            --title 'BYD COMMAND ASSIST — offline prototype' \
+          gh release create v1.3.1-original-ui-offline "$apk" dist/BYD-COMMAND-ASSIST-source.zip dist/SHA256SUMS.txt dist/apk-details.txt \
+            --target "$BUILD_SHA" \
+            --title 'BYD COMMAND ASSIST 1.3.1 — original interface, offline engine' \
             --prerelease \
             --notes-file OFFLINE-RELEASE-NOTES.md
