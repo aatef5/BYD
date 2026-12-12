@@ -83,7 +83,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.bydcommandassist"
+        applicationId = "com.bydcommandassist.commands"
         minSdk = 24
         targetSdk = 37
         versionCode = versionCodeFor(null)

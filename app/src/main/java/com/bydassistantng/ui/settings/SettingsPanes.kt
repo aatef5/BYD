@@ -54,22 +54,8 @@ import com.bydassistantng.util.DilinkAutoStart
 @Composable
 internal fun AssistantPane(viewModel: SettingsViewModel) {
     val language by viewModel.language.collectAsState()
-    val arabicDialect by viewModel.arabicDialect.collectAsState()
-    val assistantVoice by viewModel.assistantVoice.collectAsState()
-    val webSearchEnabled by viewModel.webSearchEnabled.collectAsState()
-    val greetingEnabled by viewModel.greetingEnabled.collectAsState()
-    val autoStartConfirmed = autoStartConfirmed(viewModel)
-    val greetingSpeaker by viewModel.greetingSpeaker.collectAsState()
-    val hasHeadrest by viewModel.headrestSpeakerPresent.collectAsState()
     val context = LocalContext.current
-    LaunchedEffect(Unit) { viewModel.findHeadrestSpeaker() }
-    val hasApiKey by viewModel.hasApiKey.collectAsState()
-    val apiKeyMessage by viewModel.apiKeyMessage.collectAsState()
     var showLanguageChoice by remember { mutableStateOf(false) }
-    var showDialectChoice by remember { mutableStateOf(false) }
-    var showVoiceChoice by remember { mutableStateOf(false) }
-    var showApiKey by remember { mutableStateOf(false) }
-
     if (showLanguageChoice) {
         ChoiceDialog(
             title = stringResource(R.string.assistant_language_title),
@@ -82,47 +68,12 @@ internal fun AssistantPane(viewModel: SettingsViewModel) {
             onDismiss = { showLanguageChoice = false },
         )
     }
-    if (showDialectChoice) {
-        ChoiceDialog(
-            title = stringResource(R.string.dialect_title),
-            options = ArabicDialect.entries.map { ChoiceOption(it.name, it.label()) },
-            selectedKey = arabicDialect.name,
-            onSelect = { key ->
-                ArabicDialect.entries.find { it.name == key }?.let { viewModel.setArabicDialect(it) }
-                showDialectChoice = false
-            },
-            onDismiss = { showDialectChoice = false },
-        )
-    }
-    if (showVoiceChoice) {
-        ChoiceDialog(
-            title = stringResource(R.string.voice_title),
-            options = listOf(ChoiceOption("", stringResource(R.string.voice_default))) +
-                AssistantVoices.all.map { ChoiceOption(it.name, it.name, it.style) },
-            selectedKey = assistantVoice,
-            onSelect = { key ->
-                viewModel.setAssistantVoice(key)
-                showVoiceChoice = false
-            },
-            onDismiss = { showVoiceChoice = false },
-        )
-    }
-    if (showApiKey) {
-        ApiKeyDialog(
-            hasKey = hasApiKey,
-            message = apiKeyMessage,
-            onSave = { viewModel.updateApiKey(it) },
-            onClear = { viewModel.clearApiKey() },
-            onDismiss = { showApiKey = false },
-        )
-    }
-
     Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
         SettingsSection(stringResource(R.string.group_setup)) {
             row {
                 SettingRow(
-                    title = "Offline assistant / المساعد بدون إنترنت",
-                    subtitle = "English · العربية المصرية · models included · no API key",
+                    title = "Car commands only / أوامر العربية فقط",
+                    subtitle = "Offline English · العربية والمصري · no AI conversation model",
                     trailing = { StatusChip("Offline", ChipKind.OK) },
                 )
             }
@@ -138,14 +89,6 @@ internal fun AssistantPane(viewModel: SettingsViewModel) {
             }
             row {
                 ChoiceSetting(
-                    title = stringResource(R.string.dialect_title),
-                    subtitle = stringResource(R.string.dialect_hint),
-                    value = arabicDialect.label(),
-                    onClick = { showDialectChoice = true },
-                )
-            }
-            row {
-                ChoiceSetting(
                     title = stringResource(R.string.voice_title),
                     subtitle = stringResource(R.string.voice_hint),
                     value = "Android TTS",
@@ -153,95 +96,9 @@ internal fun AssistantPane(viewModel: SettingsViewModel) {
                 )
             }
         }
-        SettingsSection(stringResource(R.string.group_lookup)) {
-            row {
-                SwitchSetting(
-                    title = stringResource(R.string.web_search_title),
-                    subtitle = stringResource(R.string.web_search_desc),
-                    note = stringResource(R.string.web_search_note),
-                    checked = false,
-                    onCheckedChange = { Toast.makeText(context, "Web search needs an online provider. Offline commands remain available.", Toast.LENGTH_LONG).show() },
-                )
-            }
-        }
-        SettingsSection(stringResource(R.string.group_greeting)) {
-            row {
-                SwitchSetting(
-                    title = stringResource(R.string.greeting_title),
-                    subtitle = stringResource(R.string.greeting_desc),
-                    note = stringResource(R.string.greeting_note),
-                    checked = greetingEnabled,
-                    onCheckedChange = { viewModel.setGreetingEnabled(it) },
-                )
-            }
-            // Everything but the toggle is only shown while the feature is on.
-            if (greetingEnabled) {
-                // Without it the head unit does not start the app after the car wakes, and nothing can greet: said in a banner,
-                // with the way to the screen beside it. Amber until the screen has been opened, and again after an update or
-                // a reinstall (which reset what the head unit remembered about the app).
-                if (DilinkAutoStart.isDilink()) {
-                    row {
-                        Box(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
-                            NoticeBanner(
-                                done = autoStartConfirmed,
-                                text = stringResource(if (autoStartConfirmed) R.string.greeting_autostart_done else R.string.greeting_autostart_notice),
-                                actionLabel = stringResource(R.string.autostart_open),
-                                onAction = {
-                                    DilinkAutoStart.openSettings(context)
-                                    viewModel.markAutoStartVisited()
-                                },
-                            )
-                        }
-                    }
-                }
-                // Only a car with a headrest speaker has a choice of where the greeting is heard.
-                if (hasHeadrest) {
-                    row {
-                        SettingRow(
-                            title = stringResource(R.string.greeting_speaker_title),
-                            subtitle = stringResource(R.string.greeting_speaker_desc),
-                            below = {
-                                SegmentedControl(
-                                    options = VoiceSpeaker.entries.map { it.label() },
-                                    selected = VoiceSpeaker.entries.indexOf(greetingSpeaker),
-                                    onSelect = { viewModel.setGreetingSpeaker(VoiceSpeaker.entries[it]) },
-                                )
-                                Text(
-                                    stringResource(R.string.greeting_speaker_note),
-                                    fontSize = 14.sp,
-                                    lineHeight = 20.sp,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.padding(top = 10.dp),
-                                )
-                            },
-                        )
-                    }
-                }
-                row {
-                    val play = {
-                        viewModel.playGreeting { outcome ->
-                            val message = when (outcome) {
-                                GreetingCoordinator.SimulationOutcome.STARTED -> null
-                                GreetingCoordinator.SimulationOutcome.BUSY -> R.string.greeting_test_busy
-                                GreetingCoordinator.SimulationOutcome.NOT_RUNNING -> R.string.greeting_test_not_running
-                                GreetingCoordinator.SimulationOutcome.FAILED -> R.string.greeting_test_failed
-                            }
-                            if (message != null) Toast.makeText(context, message, Toast.LENGTH_LONG).show()
-                        }
-                    }
-                    SettingRow(
-                        title = stringResource(R.string.greeting_test_title),
-                        subtitle = stringResource(R.string.greeting_test_desc),
-                        onClick = play,
-                        trailing = { SettingButton(label = stringResource(R.string.greeting_test_button), onClick = play) },
-                    )
-                }
-            }
-        }
     }
 }
 
-/** Talking over the assistant, and how long it waits before it takes your turn as finished. */
 @Composable
 internal fun ConversationPane(viewModel: SettingsViewModel) {
     val bargeInEnabled by viewModel.bargeInEnabled.collectAsState()

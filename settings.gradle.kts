@@ -22,5 +22,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "BYD-COMMAND-ASSIST"
+rootProject.name = "BYD-COMMAND-ASSIST-COMMANDS"
 include(":app")

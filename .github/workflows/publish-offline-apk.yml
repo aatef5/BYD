@@ -57,8 +57,8 @@ jobs:
           aapt=$(find "$ANDROID_HOME/build-tools" -name aapt2 | sort -V | tail -1)
           "$signer" verify --verbose --print-certs "$apk"
           "$aapt" dump badging "$apk" | tee dist/apk-details.txt
-          grep -q "package: name='com.bydcommandassist'" dist/apk-details.txt
-          grep -q "application-label:'BYD COMMAND ASSIST'" dist/apk-details.txt
+          grep -q "package: name='com.bydcommandassist.commands'" dist/apk-details.txt
+          grep -q "application-label:'BYD COMMAND ASSIST Commands'" dist/apk-details.txt
           sha256sum "$apk" > dist/SHA256SUMS.txt
       - name: Verify offline models and engines
         shell: pwsh
@@ -72,8 +72,8 @@ jobs:
           cp OFFLINE-README.md dist/source/OFFLINE-README.md
           (cd dist/source && zip -qr ../BYD-COMMAND-ASSIST-source.zip .)
           apk=$(find app/build/outputs/apk/release -name '*.apk' -print -quit)
-          gh release create v1.3.1-original-ui-offline "$apk" dist/BYD-COMMAND-ASSIST-source.zip dist/SHA256SUMS.txt dist/apk-details.txt \
+          gh release create v1.3.1-car-commands "$apk" dist/BYD-COMMAND-ASSIST-source.zip dist/SHA256SUMS.txt dist/apk-details.txt \
             --target "$BUILD_SHA" \
-            --title 'BYD COMMAND ASSIST 1.3.1 — original interface, offline engine' \
+            --title 'BYD COMMAND ASSIST Commands — offline car commands only' \
             --prerelease \
             --notes-file OFFLINE-RELEASE-NOTES.md

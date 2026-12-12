@@ -8,7 +8,7 @@ import xml.etree.ElementTree as ET
 
 OUT = Path('emulator-report')
 OUT.mkdir(exist_ok=True)
-PKG = 'com.bydcommandassist'
+PKG = 'com.bydcommandassist.commands'
 results = []
 
 def adb(*args, check=True, binary=False, timeout=600):
@@ -94,7 +94,7 @@ try:
         raise RuntimeError('The assistant process exited during a UI check')
     adb('shell', 'am', 'force-stop', '--user', current, PKG)
     test = adb('shell', 'am', 'instrument', '--user', current, '-w', '-r',
-               'com.bydcommandassist.test/androidx.test.runner.AndroidJUnitRunner', check=False)
+               'com.bydcommandassist.commands.test/androidx.test.runner.AndroidJUnitRunner', check=False)
     (OUT/'native-release-tests.txt').write_text(test)
     print(test, flush=True)
     if 'OK (' not in test or 'FAILURES!!!' in test or 'INSTRUMENTATION_FAILED' in test:

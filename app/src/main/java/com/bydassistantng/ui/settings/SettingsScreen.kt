@@ -85,7 +85,7 @@ fun SettingsScreen(
 ) {
     val wheelSetup = rememberWheelServiceSetup()
     val carVoice = rememberCarVoiceAssistantSetup()
-    val categories = SettingsCategory.entries.filter { it != SettingsCategory.SOUND || viewModel.voiceChannelSupported }
+    val categories = listOf(SettingsCategory.ASSISTANT, SettingsCategory.CAR, SettingsCategory.APP)
     var query by rememberSaveable { mutableStateOf("") }
     val searching = query.isNotBlank()
     val focusManager = LocalFocusManager.current
@@ -169,7 +169,7 @@ fun SettingsScreen(
             val results: @Composable () -> Unit = {
                 SearchResults(
                     query = query,
-                    entries = searchIndex(viewModel, carVoice.state != CarVoiceAssistant.State.ABSENT),
+                    entries = searchIndex(viewModel, carVoice.state != CarVoiceAssistant.State.ABSENT).filter { it.category in categories && it.title !in setOf(R.string.api_key_title, R.string.dialect_title, R.string.web_search_title, R.string.greeting_title, R.string.greeting_test_title, R.string.greeting_speaker_title) },
                     onPick = { cat ->
                         query = ""
                         // The search is done with: the keyboard goes, so the page it led to is in view.

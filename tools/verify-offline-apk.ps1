@@ -6,10 +6,13 @@ if (!$apk) { throw 'No APK built' }
 $archive = [IO.Compression.ZipFile]::OpenRead($apk.FullName)
 try {
     $names = $archive.Entries.FullName
-    foreach ($required in @('lib/arm64-v8a/libcommand_llm.so', 'lib/arm64-v8a/libvosk.so',
-        'assets/chat/model.gguf', 'assets/model-ar/am/final.mdl', 'assets/model-en/am/final.mdl',
+    foreach ($required in @('lib/arm64-v8a/libvosk.so',
+        'assets/model-ar/am/final.mdl', 'assets/model-en/am/final.mdl',
         'assets/licenses/ATTRIBUTION.txt')) {
         if ($names -notcontains $required) { throw "APK missing required component: $required" }
+    }
+    if ($names | Where-Object { $_ -match '(?i)\.gguf$|libcommand_llm\.so$|^assets/chat/' }) {
+        throw 'Commands-only APK unexpectedly includes a conversation model or engine'
     }
     Write-Host "Verified bundled engines and models in $($apk.Name)"
 } finally { $archive.Dispose() }

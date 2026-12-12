@@ -43,7 +43,6 @@ class OfflineSession @Inject constructor(
     private var voice: TextToSpeech? = null
     private var voiceReady = false
     private var language = AssistantLanguage.ENGLISH
-    private val history = ArrayDeque<Pair<String, String>>()
     val active: Boolean get() = task?.isActive == true
 
     fun toggle() {
@@ -185,25 +184,10 @@ class OfflineSession @Inject constructor(
             _status.value = TurnStatus.DispatchingCommand(it)
         }))
         OfflineCommands.Action.Unclear -> words("Please say one clear car command.", "قول أمر واحد واضح للعربية، زي شغل التكييف.")
-        null -> withContext(Dispatchers.Default) {
-            val model = File(unpack("chat"), "model.gguf")
-            val dialect = preferences.arabicDialect.first().promptName ?: "Egyptian colloquial Arabic"
-            fun clean(value: String) = value.replace(Regex("<\\|[^>]*\\|>"), "").take(700)
-            val prompt = buildString {
-                append("<|im_start|>system\nYou are BYD COMMAND ASSIST, an offline assistant. Never claim you changed the car: this conversation cannot execute commands. ")
-                append(words("Reply briefly in English.", "Reply briefly in $dialect. Use natural colloquial Arabic when appropriate."))
-                append("<|im_end|>\n")
-                history.forEach { (user, assistant) ->
-                    append("<|im_start|>user\n${clean(user)}<|im_end|>\n<|im_start|>assistant\n${clean(assistant)}<|im_end|>\n")
-                }
-                append("<|im_start|>user\n${clean(text)}<|im_end|>\n<|im_start|>assistant\n")
-            }
-            LocalLlm.complete(model.absolutePath, prompt).trim().also { answer ->
-                currentCoroutineContext().ensureActive()
-                history.addLast(text to answer)
-                while (history.size > 2) history.removeFirst()
-            }
-        }
+        null -> words(
+            "Car commands only. Try: turn on AC, volume down, or open driver window.",
+            "النسخة دي لأوامر العربية بس. جرب: شغل التكييف، وطي الصوت، أو افتح شباك السواق."
+        )
         }
     }
 

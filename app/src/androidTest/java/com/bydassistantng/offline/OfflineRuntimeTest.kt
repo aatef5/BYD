@@ -57,11 +57,10 @@ class OfflineRuntimeTest {
         }
     }
 
-    @Test fun bundledConversationModelRunsOnDevice(): Unit = runBlocking {
-        val answer = session().handleRecognizedText("Say hello briefly.")
-        assertTrue(answer.isNotBlank())
-        assertFalse(answer.contains("Could not load", true))
-        assertFalse(answer.contains("Not enough memory", true))
-        assertFalse(answer.contains("could not finish", true))
+    @Test fun unknownRequestDoesNotStartConversation(): Unit = runBlocking {
+        val answer = session().handleRecognizedText("Tell me a story about space.")
+        assertTrue(answer.contains("Car commands only"))
+        assertTrue(context.assets.list("chat").isNullOrEmpty())
+        assertFalse(java.io.File(context.filesDir, "offline-models/chat").exists())
     }
 }
