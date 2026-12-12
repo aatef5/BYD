@@ -48,6 +48,7 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew :app:testDebugUnitTest :app:assembleRelease --stacktrace
+          ./gradlew :app:assembleReleaseAndroidTest -Passistant.instrumentRelease=true --stacktrace
       - name: Verify packaged offline features
         shell: pwsh
         run: ./tools/verify-offline-apk.ps1
@@ -58,6 +59,12 @@ jobs:
           path: app/build/outputs/apk/release/*.apk
           if-no-files-found: error
           retention-days: 30
+      - name: Upload matching release instrumentation
+        uses: actions/upload-artifact@v4
+        with:
+          name: BYD-RELEASE-RUNTIME-TESTS
+          path: app/build/outputs/apk/androidTest/release/*.apk
+          if-no-files-found: error
       - name: Upload matching GPL source
         uses: actions/upload-artifact@v4
         with:

@@ -29,6 +29,7 @@ import javax.inject.Singleton
 
 /** Shared local backend for the original Home screen and steering-wheel service. */
 @Singleton
+@androidx.annotation.Keep
 class OfflineSession @Inject constructor(
     @ApplicationContext private val context: Context,
     private val preferences: PreferencesRepository,
@@ -83,6 +84,13 @@ class OfflineSession @Inject constructor(
     }
 
     private fun words(english: String, arabic: String) = if (language == AssistantLanguage.ARABIC) arabic else english
+
+    /** In-process entry point for instrumentation; not an exported Android component. */
+    suspend fun handleRecognizedText(text: String): String {
+        check(!active) { "A microphone turn is already running" }
+        language = AssistantLanguage.ENGLISH
+        return process(text)
+    }
 
     private suspend fun capture(): String = withContext(Dispatchers.IO) {
         val directory = unpack(if (language == AssistantLanguage.ARABIC) "model-ar" else "model-en")

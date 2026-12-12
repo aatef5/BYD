@@ -152,6 +152,9 @@ android {
         compose = true
         buildConfig = true
     }
+    if (findProperty("assistant.instrumentRelease") == "true") {
+        testBuildType = "release"
+    }
     installation {
         // A plain install over ADB also puts the app into the car's second Android user (999), where its copy asks the car
         // to allow a new ADB key at every boot (see AppUser). Install for the main user only.
