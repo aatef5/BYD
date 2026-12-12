@@ -23,7 +23,7 @@ class OfflineRuntimeTest {
         assertEquals(8, com.sun.jna.Native.POINTER_SIZE)
     }
 
-    @Test fun offlineVolumeCommandUsesLocalDispatcher() = runBlocking {
+    @Test fun offlineVolumeCommandUsesLocalDispatcher(): Unit = runBlocking {
         val audio = context.getSystemService(android.content.Context.AUDIO_SERVICE) as android.media.AudioManager
         val target = (audio.getStreamVolume(android.media.AudioManager.STREAM_MUSIC) - 2).coerceAtLeast(0)
         val answer = session().handleRecognizedText("volume down")
@@ -39,6 +39,7 @@ class OfflineRuntimeTest {
                     answer.contains("volume is $actual"))
         }
         android.util.Log.i("OfflineRuntimeTest", "Volume request=$target actual=$actual fixed=${audio.isVolumeFixed}: $answer")
+        Unit
     }
 
     @Test fun bundledEnglishAndArabicSpeechModelsInitialize() {
@@ -56,7 +57,7 @@ class OfflineRuntimeTest {
         }
     }
 
-    @Test fun bundledConversationModelRunsOnDevice() = runBlocking {
+    @Test fun bundledConversationModelRunsOnDevice(): Unit = runBlocking {
         val answer = session().handleRecognizedText("Say hello briefly.")
         assertTrue(answer.isNotBlank())
         assertFalse(answer.contains("Could not load", true))
