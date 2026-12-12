@@ -6,25 +6,33 @@ Initial target: BYD Qin Plus 2023, DiLink 3. Target languages: English and Egypt
 
 ## Status
 
-Experimental APK published at https://github.com/aatef5/BYD/releases/tag/v1.3.0-offline-prototype.
-The cloud build, unit-test task, native compilation, offline package checks and APK signature verification
-passed. No vehicle installation or runtime testing has been performed here. The office network blocks
-local build dependencies, so GitHub's servers produced the APK. No content is written to SYNC.
+Version 1.3.1 restores the original upstream home screen, navigation, theme and settings layout.
+It replaces the online turn backend with a shared offline session for the screen and wheel trigger.
+API-key setup becomes bundled-model status. Release APKs and source are available in the repository
+Releases page. The 1.3.0 prototype used a different interface and had a confirmed Vosk/JNA shrinker crash.
+Cloud Android Automotive checks capture the original screens and test the minified native engines.
+This is a community simulator, not BYD firmware; no real vehicle testing has been performed.
+The office network blocks local emulator downloads, so testing runs on GitHub's servers.
+No content is written to SYNC.
 
 ## Offline behavior
 
-- Vosk performs recognition locally; the language is selected before speaking. No Google speech service.
+- Vosk performs recognition locally. Select Arabic or English in Settings before speaking; Auto follows
+  the app language, not automatic detection of the spoken language. No Google speech service.
 - Qwen2.5 0.5B Q4_K_M runs through llama.cpp on the head unit CPU. No API key or hosted inference.
-- Short conversation history stays in RAM and clears when the activity is recreated or Clear is pressed.
+- The last two conversation exchanges stay in process memory; restarting the app clears them.
 - Egyptian command phrases are matched locally. Chat output cannot call tools or execute car commands.
-- A/C, volume, media, app launch and front window examples are recognized. Other registry controls
-  are available through the Car commands catalog, or the exact `set <command.id> <value>` text syntax.
-- Car changes require confirmation. Existing upstream domain restrictions remain in force.
+- A/C, volume, media, app launch and front window examples are recognized. Explicit original registry
+  names also work, for example `set AC temperature to twenty two` or
+  `ظبط درجة حرارة التكييف على اتنين وعشرين`. Values must match the original control range/options.
+- Vehicle controls require enabling the original Car settings and local ADB permissions. Existing
+  controller domain restrictions remain. There is no separate confirmation dialog for each voice command.
 - Replies use an installed offline Android TTS voice when available. If there is no local voice,
   replies are shown as text. The APK does not supply a TTS engine or Egyptian voice.
 - Model files are included at build time and copied to app storage at first use. No runtime model download.
 - Android INTERNET permission remains necessary for the original local ADB connection. The offline
-  entry point does not invoke Gemini, web search, update checks or online greetings. This is not an
+  command backend does not invoke Gemini or web search. Original app update settings may still access
+  GitHub when enabled. This is not an
   OS-enforced network sandbox. Streaming media and online maps in other apps still need their own internet.
 
 ## Build outside
@@ -58,15 +66,16 @@ Install for the main Android user: `adb install --user 0 <apk>`.
 Enable head-unit ADB debugging and authorize the app's local ADB connection when prompted.
 Grant microphone access. Enable this app's accessibility service to use the wheel button.
 Only one assistant should own the same wheel trigger. The offline app does not disable BYD's assistant.
-The initial UI uses the upstream default mic key; other key codes need adaptation/testing.
+The original wheel-key setup and screen microphone are retained.
 
-Start parked with text commands and car controls disabled. Check local conversation and audio first,
+Start parked with car controls disabled. Check local conversation and audio first,
 then enable car controls and verify supported comfort features on this exact firmware.
 Test voice recognition and conversation again with Wi-Fi/mobile internet unavailable.
 
 ## Compatibility and performance limits
 
-The existing base targets arm64 and Android 10+ head units and contains DiLink 3/4/5 feature detection.
+The app targets arm64 head units and includes x86_64 for emulator testing, with the upstream minimum
+Android version and DiLink 3/4/5 feature detection.
 An app installing does not prove its vehicle controls work. Firmware permissions and available equipment
 vary; neither this fork nor upstream guarantees every BYD. The car's own feature table is preferred,
 but upstream has fallback behavior when it cannot read that table; universal compatibility is not certified.

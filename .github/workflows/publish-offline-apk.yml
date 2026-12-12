@@ -69,6 +69,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          cp OFFLINE-README.md dist/source/OFFLINE-README.md
           (cd dist/source && zip -qr ../BYD-COMMAND-ASSIST-source.zip .)
           apk=$(find app/build/outputs/apk/release -name '*.apk' -print -quit)
           gh release create v1.3.1-original-ui-offline "$apk" dist/BYD-COMMAND-ASSIST-source.zip dist/SHA256SUMS.txt dist/apk-details.txt \
