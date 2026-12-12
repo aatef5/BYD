@@ -147,7 +147,12 @@ class OfflineSession @Inject constructor(
     private fun describe(result: JsonObject): String = listOf("detail", "note", "error", "status")
         .firstNotNullOfOrNull { key -> result[key]?.jsonPrimitive?.content } ?: result.toString()
 
-    private suspend fun process(text: String): String = when (val command = OfflineCommands.parse(text)) {
+    private suspend fun process(text: String): String {
+        val parsed = OfflineCommands.parse(text)
+        val resolved = if (parsed == null || parsed == OfflineCommands.Action.Unclear) {
+            OfflineRegistryMatcher.match(text) ?: parsed
+        } else parsed
+        return when (val command = resolved) {
         is OfflineCommands.Action.Vehicle -> {
             val entry = VehicleCommandRegistry.known.firstOrNull { it.id.equals(command.id, true) }
             if (entry == null) words("This control is unavailable on this car.", "الوظيفة دي مش متاحة في العربية دي.")
@@ -197,6 +202,7 @@ class OfflineSession @Inject constructor(
                 history.addLast(text to answer)
                 while (history.size > 2) history.removeFirst()
             }
+        }
         }
     }
 
