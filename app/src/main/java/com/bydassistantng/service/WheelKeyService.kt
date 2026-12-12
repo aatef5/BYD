@@ -87,6 +87,7 @@ class WheelKeyService : AccessibilityService(), GreetingHost {
     @Inject lateinit var ttsEngine: TextToSpeechEngine
     @Inject lateinit var earcons: Earcons
     @Inject lateinit var liveBroadcast: LiveBroadcast
+    @Inject lateinit var offlineSession: com.bydassistantng.offline.OfflineSession
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private val handler = Handler(Looper.getMainLooper())
@@ -118,6 +119,7 @@ class WheelKeyService : AccessibilityService(), GreetingHost {
     override fun onServiceConnected() {
         super.onServiceConnected()
         instance = this
+        scope.launch { offlineSession.status.collect { handleStatus(it) } }
         scope.launch { preferencesRepository.triggerKeyCode.collect { triggerKeyCode = it } }
         scope.launch { preferencesRepository.liveBroadcastEnabled.collect { liveSettingOn = it } }
         scope.launch { preferencesRepository.exteriorSpeakerEnabled.collect { exteriorSettingOn = it } }
@@ -391,10 +393,7 @@ class WheelKeyService : AccessibilityService(), GreetingHost {
      * a separately tracked flag, since a conversation can also end on its own (silence, "stop").
      */
     private fun onTriggerPressed() {
-        startActivity(Intent(this, com.bydassistantng.offline.OfflineActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
-            putExtra("RECORD", true)
-        })
+        offlineSession.toggle()
     }
 
     // Retained upstream implementation for source history; the offline trigger never calls it.

@@ -83,7 +83,7 @@
         android:theme="@style/Theme.BydAssistantNg">
 
         <activity
-            android:name=".offline.OfflineActivity"
+            android:name=".ui.MainActivity"
             android:launchMode="singleTop"
             android:exported="true"
             android:configChanges="orientation|screenSize">
@@ -93,7 +93,7 @@
             </intent-filter>
         </activity>
 
-        <activity android:name=".ui.MainActivity" android:exported="false" />
+        <activity android:name=".offline.OfflineActivity" android:exported="false" />
 
         <!-- Steering-wheel mic button. The system binds this itself once the user switches it on in
              Accessibility settings, including after a reboot. -->

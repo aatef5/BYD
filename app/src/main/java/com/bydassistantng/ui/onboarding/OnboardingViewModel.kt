@@ -49,16 +49,8 @@ class OnboardingViewModel @Inject constructor(
     }
 
     fun saveApiKeyAndFinish(apiKey: String, onFinished: () -> Unit) {
-        if (apiKey.isBlank()) {
-            _errorMessage.value = AppLanguage.string(context, R.string.onb_enter_key)
-            return
-        }
         viewModelScope.launch {
-            val saved = secureCredentials.setApiKey(apiKey.trim())
-            if (!saved) {
-                _errorMessage.value = AppLanguage.string(context, R.string.api_save_failed)
-                return@launch
-            }
+            // Bundled offline models require no account or API key.
             preferencesRepository.setOnboardingCompleted(true)
             onFinished()
         }

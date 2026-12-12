@@ -66,7 +66,7 @@ fun AssistantLanguageSelector(selected: AssistantLanguage, onSelect: (AssistantL
         Text(stringResource(R.string.assistant_language_title), style = MaterialTheme.typography.titleMedium)
         Text(stringResource(R.string.assistant_language_hint), style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 4.dp))
         SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
-            val options = AssistantLanguage.entries
+            val options = listOf(AssistantLanguage.AUTO, AssistantLanguage.ENGLISH, AssistantLanguage.ARABIC)
             options.forEachIndexed { index, value ->
                 SegmentedButton(
                     selected = selected == value,

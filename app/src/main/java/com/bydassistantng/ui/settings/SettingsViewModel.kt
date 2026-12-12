@@ -444,7 +444,7 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch { preferencesRepository.markAutoStartVisited() }
     }
 
-    private val _hasApiKey = MutableStateFlow(false)
+    private val _hasApiKey = MutableStateFlow(true) // Offline backend is available without a cloud key.
     val hasApiKey: StateFlow<Boolean> = _hasApiKey.asStateFlow()
 
     private val _apiKeyMessage = MutableStateFlow<String?>(null)
@@ -458,7 +458,7 @@ class SettingsViewModel @Inject constructor(
     val updatesSupported: Boolean get() = updateManager.isSupported
 
     init {
-        viewModelScope.launch { _hasApiKey.value = secureCredentials.hasApiKey() }
+        _hasApiKey.value = true
     }
 
     fun setLanguage(language: AssistantLanguage) {

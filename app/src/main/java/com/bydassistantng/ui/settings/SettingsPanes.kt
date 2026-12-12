@@ -73,7 +73,7 @@ internal fun AssistantPane(viewModel: SettingsViewModel) {
     if (showLanguageChoice) {
         ChoiceDialog(
             title = stringResource(R.string.assistant_language_title),
-            options = AssistantLanguage.entries.map { ChoiceOption(it.name, it.label()) },
+            options = listOf(AssistantLanguage.AUTO, AssistantLanguage.ENGLISH, AssistantLanguage.ARABIC).map { ChoiceOption(it.name, it.label()) },
             selectedKey = language.name,
             onSelect = { key ->
                 AssistantLanguage.entries.find { it.name == key }?.let { viewModel.setLanguage(it) }
@@ -120,27 +120,10 @@ internal fun AssistantPane(viewModel: SettingsViewModel) {
     Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
         SettingsSection(stringResource(R.string.group_setup)) {
             row {
-                val open = {
-                    viewModel.clearApiKeyMessage()
-                    showApiKey = true
-                }
                 SettingRow(
-                    title = stringResource(R.string.api_key_title),
-                    subtitle = stringResource(if (hasApiKey) R.string.api_key_saved else R.string.api_key_none),
-                    onClick = open,
-                    trailing = {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            StatusChip(
-                                stringResource(if (hasApiKey) R.string.chip_saved else R.string.chip_missing),
-                                if (hasApiKey) ChipKind.OK else ChipKind.ATTENTION,
-                            )
-                            SettingButton(
-                                label = stringResource(if (hasApiKey) R.string.action_change else R.string.action_add),
-                                primary = !hasApiKey,
-                                onClick = open,
-                            )
-                        }
-                    },
+                    title = "Offline assistant / المساعد بدون إنترنت",
+                    subtitle = "English · العربية المصرية · models included · no API key",
+                    trailing = { StatusChip("Offline", ChipKind.OK) },
                 )
             }
         }
@@ -166,7 +149,7 @@ internal fun AssistantPane(viewModel: SettingsViewModel) {
                     title = stringResource(R.string.voice_title),
                     subtitle = stringResource(R.string.voice_hint),
                     value = if (assistantVoice.isBlank()) stringResource(R.string.voice_default) else assistantVoice,
-                    onClick = { showVoiceChoice = true },
+                    onClick = { runCatching { context.startActivity(android.content.Intent("com.android.settings.TTS_SETTINGS")) } },
                 )
             }
         }
@@ -176,8 +159,8 @@ internal fun AssistantPane(viewModel: SettingsViewModel) {
                     title = stringResource(R.string.web_search_title),
                     subtitle = stringResource(R.string.web_search_desc),
                     note = stringResource(R.string.web_search_note),
-                    checked = webSearchEnabled,
-                    onCheckedChange = { viewModel.setWebSearchEnabled(it) },
+                    checked = false,
+                    onCheckedChange = { Toast.makeText(context, "Web search needs an online provider. Offline commands remain available.", Toast.LENGTH_LONG).show() },
                 )
             }
         }

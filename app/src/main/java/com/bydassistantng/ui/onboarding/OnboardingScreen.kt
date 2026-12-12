@@ -128,7 +128,6 @@ fun OnboardingScreen(onFinished: () -> Unit, viewModel: OnboardingViewModel = hi
         buildList {
             add(SetupStep.LANGUAGE)
             add(SetupStep.MICROPHONE)
-            add(SetupStep.KEY)
             add(SetupStep.WHEEL)
             if (DilinkAutoStart.isDilink()) add(SetupStep.AUTOSTART)
             add(SetupStep.DONE)
@@ -140,7 +139,7 @@ fun OnboardingScreen(onFinished: () -> Unit, viewModel: OnboardingViewModel = hi
     // Back is one step back, as in the rest of the app; from the first step it leaves.
     BackHandler(enabled = current > 0) { index = current - 1 }
 
-    val keyAdded = apiKey.isNotBlank()
+    val keyAdded = true // Bundled local models replace the required online API key.
     val canGoOn = when (step) {
         SetupStep.MICROPHONE -> micGranted
         SetupStep.KEY -> keyAdded
