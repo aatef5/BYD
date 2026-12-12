@@ -60,12 +60,6 @@ try:
     time.sleep(4)
     (OUT/'00-dilink-cockpit.png').write_bytes(adb('exec-out', 'screencap', '-p', binary=True))
     adb('shell', 'pm', 'grant', '--user', current, PKG, 'android.permission.RECORD_AUDIO', check=False)
-    test = adb('shell', 'am', 'instrument', '--user', current, '-w', '-r',
-               'com.bydcommandassist.test/androidx.test.runner.AndroidJUnitRunner', check=False)
-    (OUT/'native-release-tests.txt').write_text(test)
-    print(test, flush=True)
-    if 'OK (' not in test or 'FAILURES!!!' in test or 'INSTRUMENTATION_FAILED' in test:
-        raise RuntimeError('Release instrumentation did not pass; inspect native-release-tests.txt')
     adb('shell', 'am', 'start', '--user', current, '-W', '-n', f'{PKG}/com.bydassistantng.ui.MainActivity')
     time.sleep(4)
     capture('01-original-onboarding')
@@ -98,6 +92,13 @@ try:
     capture('05-original-settings')
     if not all(item['assistant_process_alive'] for item in results):
         raise RuntimeError('The assistant process exited during a UI check')
+    adb('shell', 'am', 'force-stop', '--user', current, PKG)
+    test = adb('shell', 'am', 'instrument', '--user', current, '-w', '-r',
+               'com.bydcommandassist.test/androidx.test.runner.AndroidJUnitRunner', check=False)
+    (OUT/'native-release-tests.txt').write_text(test)
+    print(test, flush=True)
+    if 'OK (' not in test or 'FAILURES!!!' in test or 'INSTRUMENTATION_FAILED' in test:
+        raise RuntimeError('Release instrumentation did not pass; inspect native-release-tests.txt')
 except Exception as error:
     (OUT/'failure.txt').write_text(str(error))
     print(f'REGRESSION FAILURE: {error}', flush=True)
