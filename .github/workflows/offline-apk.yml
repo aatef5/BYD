@@ -72,6 +72,8 @@ jobs:
           path: |
             app/src/
             app/build.gradle.kts
+            app/proguard-rules.pro
+            app/instrumentation-rules.pro
             gradle/
             gradlew
             gradlew.bat

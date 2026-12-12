@@ -93,6 +93,7 @@ android {
         }
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        testProguardFiles("instrumentation-rules.pro")
         buildConfigField("String", "UPDATE_REPO", "\"$updateRepo\"")
         buildConfigField("String", "SOURCE_URL", "\"$sourceUrl\"")
     }
