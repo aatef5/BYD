@@ -58,10 +58,14 @@ object CommandSpeech {
         recognizer.use {
             it.setWords(true)
             val results = mutableListOf<JsonObject>()
+            // Let the acoustic frontend settle before an utterance that starts immediately.
+            // Preserve every real sample (including negation); never strip unknown words.
+            val audio = ByteArray(6400 + pcm.size + 16000)
+            pcm.copyInto(audio, 6400)
             var offset = 0
-            while (offset < pcm.size) {
-                val count = minOf(3200, pcm.size - offset)
-                val part = pcm.copyOfRange(offset, offset + count)
+            while (offset < audio.size) {
+                val count = minOf(3200, audio.size - offset)
+                val part = audio.copyOfRange(offset, offset + count)
                 if (it.acceptWaveForm(part, part.size)) results += Json.parseToJsonElement(it.result).jsonObject
                 offset += count
             }
