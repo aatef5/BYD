@@ -10,6 +10,7 @@ import kotlin.math.sqrt
 /** English's small model supports a dynamic command vocabulary; the static Arabic model does not. */
 @androidx.annotation.Keep
 object CommandSpeech {
+    @androidx.annotation.Keep
     data class Heard(val text: String, val confidence: Double, val accepted: Boolean)
 
     private val smallNumbers = listOf("zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine",
