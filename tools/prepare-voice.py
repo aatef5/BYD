@@ -17,16 +17,16 @@ prompts = {
     'voice_test': ('Offline voice is working. This does not need Android text to speech.', 'الصوت شغال بدون إنترنت ومن غير خدمة النطق في أندرويد.'),
 }
 
-def synthesize(text, voice, output, speed=155):
+def synthesize(text, voice, output, speed=155, rate=16000):
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as temporary:
         wav = Path(temporary) / 'speech.wav'
         subprocess.run(['espeak-ng', '-v', voice, '-s', str(speed), '-w', str(wav), text], check=True)
-        subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', str(wav), '-ar', '16000', '-ac', '1', '-c:a', 'pcm_s16le', str(output)], check=True)
+        subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', str(wav), '-ar', str(rate), '-ac', '1', '-c:a', 'pcm_s16le', str(output)], check=True)
     with wave.open(str(output)) as data:
         frames = data.readframes(data.getnframes())
         samples = struct.unpack('<' + 'h' * (len(frames)//2), frames)
-        assert data.getframerate() == 16000 and data.getnchannels() == 1
+        assert data.getframerate() == rate and data.getnchannels() == 1
         assert max(map(abs, samples)) > 100, f'Silent output: {output}'
 
 for cue, texts in prompts.items():
@@ -45,6 +45,7 @@ fixtures = [
 ]
 for name, text in fixtures:
     synthesize(text, 'en-us', root / f'app/src/androidTest/assets/spoken/{name}.wav', 145)
+synthesize('Turn on A C.', 'en-us', root / 'app/src/androidTest/assets/spoken/ac_on_48k.wav', 145, 48000)
 
 (root / 'app/src/main/assets/voice/ATTRIBUTION.txt').write_text(
     'Fixed prompts authored for BYD COMMAND ASSIST. Generated at build time with eSpeak NG.\n'

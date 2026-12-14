@@ -5,7 +5,7 @@ import com.bydassistantng.vehicle.*
 import kotlinx.serialization.json.*
 import org.vosk.Model
 import org.vosk.Recognizer
-import kotlin.math.sqrt
+import kotlin.math.*
 
 /** English's small model supports a dynamic command vocabulary; the static Arabic model does not. */
 @androidx.annotation.Keep
@@ -90,11 +90,22 @@ object CommandSpeech {
         val samples = pcm.size / 2
         val out = ByteArray((samples.toLong() * 16000 / rate).toInt() * 2)
         fun sample(i: Int): Int = ((pcm[i * 2].toInt() and 255) or (pcm[i * 2 + 1].toInt() shl 8)).toShort().toInt()
+        // Suppress frequencies above the 16 kHz output's speech band before decimation.
+        // Without this filter, 48 kHz microphone hiss aliases directly into recognized speech.
+        val filter = if (rate > 16000) {
+            val cutoff = 7200.0 / rate
+            DoubleArray(33) { k ->
+                val t = k - 16
+                val sinc = if (t == 0) 2 * cutoff else sin(2 * PI * cutoff * t) / (PI * t)
+                sinc * (0.54 - 0.46 * cos(2 * PI * k / 32))
+            }.also { coefficients -> val total = coefficients.sum(); for (k in coefficients.indices) coefficients[k] /= total }
+        } else null
         for (i in 0 until out.size / 2) {
             val position = i.toDouble() * rate / 16000
             val a = position.toInt().coerceAtMost(samples - 1)
             val b = minOf(a + 1, samples - 1)
-            val value = (sample(a) + (sample(b) - sample(a)) * (position - a)).toInt().coerceIn(-32768, 32767)
+            val value = (if (filter != null) filter.indices.sumOf { k -> filter[k] * sample((a + k - 16).coerceIn(0, samples - 1)) }
+                else sample(a) + (sample(b) - sample(a)) * (position - a)).toInt().coerceIn(-32768, 32767)
             out[i * 2] = value.toByte(); out[i * 2 + 1] = (value shr 8).toByte()
         }
         return out

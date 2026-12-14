@@ -64,7 +64,7 @@ class OfflineRuntimeTest {
         assertFalse(java.io.File(context.filesDir, "offline-models/chat").exists())
     }
 
-    private fun pcm(bytes: ByteArray): ByteArray {
+    private fun pcm(bytes: ByteArray, expectedRate: Int = 16000): ByteArray {
         require(String(bytes, 0, 4, Charsets.US_ASCII) == "RIFF")
         val buffer = java.nio.ByteBuffer.wrap(bytes).order(java.nio.ByteOrder.LITTLE_ENDIAN)
         var offset = 12
@@ -75,7 +75,7 @@ class OfflineRuntimeTest {
             if (id == "fmt ") {
                 assertEquals(1, buffer.getShort(offset + 8).toInt())
                 assertEquals(1, buffer.getShort(offset + 10).toInt())
-                assertEquals(16000, buffer.getInt(offset + 12))
+                assertEquals(expectedRate, buffer.getInt(offset + 12))
                 assertEquals(16, buffer.getShort(offset + 22).toInt())
             }
             if (id == "data") return bytes.copyOfRange(offset + 8, offset + 8 + size)
@@ -90,6 +90,7 @@ class OfflineRuntimeTest {
         val directory = unpack.invoke(backend, "model-en") as java.io.File
         val fixtures = linkedMapOf(
             "ac_on" to OfflineCommands.Action.Vehicle("ac.power", "on"),
+            "ac_on_48k" to OfflineCommands.Action.Vehicle("ac.power", "on"),
             "ac_off" to OfflineCommands.Action.Vehicle("ac.power", "off"),
             "driver_open" to OfflineCommands.Action.Vehicle("window.driver", "open"),
             "driver_close" to OfflineCommands.Action.Vehicle("window.driver", "close"),
@@ -98,7 +99,8 @@ class OfflineRuntimeTest {
         val assets = InstrumentationRegistry.getInstrumentation().context.assets
         Model(directory.absolutePath).use { model ->
             for ((name, expected) in fixtures) {
-                val audio = assets.open("spoken/$name.wav").use { pcm(it.readBytes()) }
+                val rate = if (name.endsWith("48k")) 48000 else 16000
+                val audio = assets.open("spoken/$name.wav").use { CommandSpeech.to16k(pcm(it.readBytes(), rate), rate) }
                 val heard = CommandSpeech.recognize(model, com.bydassistantng.data.AssistantLanguage.ENGLISH, audio)
                 android.util.Log.i("OfflineRuntimeTest", "Spoken $name: $heard")
                 assertTrue("$name was rejected: $heard", heard.accepted)

@@ -167,7 +167,7 @@ class OfflineSession @Inject constructor(
                 while (recording && isActive && android.os.SystemClock.elapsedRealtime() - started < 15000) {
                     val count = recorder.read(bytes, 0, bytes.size)
                     check(count > 0) { "Microphone read failed: $count" }
-                    val pcm = CommandSpeech.to16k(bytes.copyOf(count), rate)
+                    val pcm = bytes.copyOf(count)
                     output.write(pcm)
                     val rms = CommandSpeech.rms(pcm)
                     peakRms = maxOf(peakRms, rms)
@@ -182,7 +182,7 @@ class OfflineSession @Inject constructor(
                 val route = recorder.routedDevice?.type
                 AppLogger.log("OfflineSession", "Capture finished: bytes=${output.size()} peakRms=${peakRms.toInt()} route=$route")
                 check(peakRms >= 40) { "Microphone delivered no usable audio (RMS=${peakRms.toInt()}). Turn off the other assistant or change microphone input in Assistant settings." }
-                val heard = CommandSpeech.recognize(model, language, output.toByteArray())
+                val heard = CommandSpeech.recognize(model, language, CommandSpeech.to16k(output.toByteArray(), rate))
                 _diagnostic.value = "Heard: ${heard.text.ifBlank { "(silence)" }}\nConfidence: ${"%.2f".format(heard.confidence)}; accepted=${heard.accepted}; microphone=$mode; rate=$rate; peak RMS=${peakRms.toInt()}; route=$route."
                 AppLogger.log("OfflineSession", "Recognized: ${heard.text}; confidence=${heard.confidence}; accepted=${heard.accepted}")
                 heard
