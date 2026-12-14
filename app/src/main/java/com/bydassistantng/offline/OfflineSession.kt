@@ -129,7 +129,7 @@ class OfflineSession @Inject constructor(
             val mode = context.getSharedPreferences("offline_audio", Context.MODE_PRIVATE).getString("microphone", "mic")
             val source = if (mode == "recognition") MediaRecorder.AudioSource.VOICE_RECOGNITION else MediaRecorder.AudioSource.MIC
             var opened: AudioRecord? = null
-            for (rate in listOf(48000, 16000)) {
+            for (rate in if (mode == "mic16") listOf(16000, 48000) else listOf(48000, 16000)) {
                 val minimum = AudioRecord.getMinBufferSize(rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
                 if (minimum <= 0) continue
                 val candidate = runCatching { AudioRecord(source, rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, maxOf(minimum * 2, rate / 2)) }.getOrNull() ?: continue
@@ -216,7 +216,7 @@ class OfflineSession @Inject constructor(
 
     private fun call(name: String, key: String, value: String) = GeminiFunctionCall(name, buildJsonObject { put(key, value) })
     private fun describe(result: JsonObject): String {
-        cue = if ("error" in result) BundledVoice.Cue.NOT_APPLIED else BundledVoice.Cue.SENT
+        cue = if (result["status"]?.jsonPrimitive?.content in listOf("ok", "success")) BundledVoice.Cue.SENT else BundledVoice.Cue.NOT_APPLIED
         return listOf("detail", "note", "error", "status")
         .firstNotNullOfOrNull { key -> result[key]?.jsonPrimitive?.content } ?: result.toString()
     }

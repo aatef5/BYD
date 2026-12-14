@@ -36,7 +36,7 @@ class BundledVoice(private val context: Context) {
                 suspendCancellableCoroutine<Boolean> { continuation ->
                     media.setOnPreparedListener {
                         if (!continuation.isActive) return@setOnPreparedListener
-                        try { it.start(); onStarted(); AppLogger.log("BundledVoice", "Playing $asset on media output") }
+                        try { it.start(); onStarted(); AppLogger.log("BundledVoice", "Playing $asset: mediaVolume=${audio.getStreamVolume(AudioManager.STREAM_MUSIC)}, outputType=${it.routedDevice?.type}") }
                         catch (e: Exception) { if (continuation.isActive) continuation.resume(false) }
                     }
                     media.setOnCompletionListener { if (continuation.isActive) continuation.resume(true) }

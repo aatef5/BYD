@@ -64,7 +64,7 @@ internal fun AssistantPane(viewModel: SettingsViewModel) {
     if (showMicrophoneChoice) {
         ChoiceDialog(
             title = "Microphone input",
-            options = listOf(ChoiceOption("mic", "Car default microphone (recommended)"), ChoiceOption("builtin", "Built-in microphone"), ChoiceOption("recognition", "Android voice-recognition input")),
+            options = listOf(ChoiceOption("mic", "Car default microphone (recommended)"), ChoiceOption("builtin", "Built-in microphone"), ChoiceOption("mic16", "Compatibility microphone (16 kHz)"), ChoiceOption("recognition", "Android voice-recognition input")),
             selectedKey = microphone,
             onSelect = { key -> microphone = key; audioSettings.edit().putString("microphone", key).apply(); showMicrophoneChoice = false },
             onDismiss = { showMicrophoneChoice = false },
