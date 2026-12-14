@@ -60,8 +60,8 @@ object CommandSpeech {
             val results = mutableListOf<JsonObject>()
             // Let the acoustic frontend settle before an utterance that starts immediately.
             // Preserve every real sample (including negation); never strip unknown words.
-            val audio = ByteArray(6400 + pcm.size + 16000)
-            pcm.copyInto(audio, 6400)
+            val audio = ByteArray(16000 + pcm.size + 16000)
+            pcm.copyInto(audio, 16000)
             var offset = 0
             while (offset < audio.size) {
                 val count = minOf(3200, audio.size - offset)
