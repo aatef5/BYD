@@ -183,3 +183,5 @@ app/src/main/assets/model-en/
 app/src/main/assets/chat/
 app/src/main/assets/licenses/
 app/src/main/cpp/llama.cpp/
+app/src/main/assets/voice/
+app/src/androidTest/assets/spoken/

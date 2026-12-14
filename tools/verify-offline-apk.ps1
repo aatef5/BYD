@@ -14,5 +14,10 @@ try {
     if ($names | Where-Object { $_ -match '(?i)\.gguf$|libcommand_llm\.so$|^assets/chat/' }) {
         throw 'Commands-only APK unexpectedly includes a conversation model or engine'
     }
+    foreach ($language in @('en', 'ar')) {
+        foreach ($cue in @('ready','sent','not_applied','help','not_heard','mic_busy','voice_test')) {
+            if ($names -notcontains "assets/voice/$language/$cue.wav") { throw "Bundled voice missing: $language/$cue" }
+        }
+    }
     Write-Host "Verified bundled engines and models in $($apk.Name)"
 } finally { $archive.Dispose() }

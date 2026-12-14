@@ -4,6 +4,15 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class OfflineCommandsTest {
+    @Test fun spokenAcLettersAndPossessiveWindowsAreAccepted() {
+        assertEquals(OfflineCommands.Action.Vehicle("ac.power", "on"), OfflineCommands.parse("turn on a c"))
+        assertEquals(OfflineCommands.Action.Vehicle("ac.power", "on"), OfflineCommands.parse("turn on air conditioning"))
+        for (phrase in listOf("open driver's window", "open the driver’s window", "open the drivers window", "open driver s window")) {
+            assertEquals(phrase, OfflineCommands.Action.Vehicle("window.driver", "open"), OfflineCommands.parse(phrase))
+        }
+        assertEquals(OfflineCommands.Action.Unclear, OfflineCommands.parse("don't open driver's window"))
+        assertEquals(OfflineCommands.Action.Unclear, OfflineCommands.parse("do not turn on a c"))
+    }
     @Test fun egyptianAndEnglishMeanTheSameControl() {
         assertEquals(OfflineCommands.parse("turn on the ac"), OfflineCommands.parse("شغّل التكييف"))
         assertEquals(OfflineCommands.Action.Volume(-2), OfflineCommands.parse("وطّي الصوت"))

@@ -56,6 +56,20 @@ internal fun AssistantPane(viewModel: SettingsViewModel) {
     val language by viewModel.language.collectAsState()
     val context = LocalContext.current
     var showLanguageChoice by remember { mutableStateOf(false) }
+    val diagnostics by viewModel.offlineAudioDiagnostic.collectAsState()
+    val audioSettings = remember { context.getSharedPreferences("offline_audio", android.content.Context.MODE_PRIVATE) }
+    var microphone by remember { mutableStateOf(audioSettings.getString("microphone", "mic") ?: "mic") }
+    var showMicrophoneChoice by remember { mutableStateOf(false) }
+    var commandText by remember { mutableStateOf("turn on AC") }
+    if (showMicrophoneChoice) {
+        ChoiceDialog(
+            title = "Microphone input",
+            options = listOf(ChoiceOption("mic", "Car default microphone (recommended)"), ChoiceOption("builtin", "Built-in microphone"), ChoiceOption("recognition", "Android voice-recognition input")),
+            selectedKey = microphone,
+            onSelect = { key -> microphone = key; audioSettings.edit().putString("microphone", key).apply(); showMicrophoneChoice = false },
+            onDismiss = { showMicrophoneChoice = false },
+        )
+    }
     if (showLanguageChoice) {
         ChoiceDialog(
             title = stringResource(R.string.assistant_language_title),
@@ -90,10 +104,27 @@ internal fun AssistantPane(viewModel: SettingsViewModel) {
             row {
                 ChoiceSetting(
                     title = stringResource(R.string.voice_title),
-                    subtitle = stringResource(R.string.voice_hint),
-                    value = "Android TTS",
-                    onClick = { runCatching { context.startActivity(android.content.Intent("com.android.settings.TTS_SETTINGS")) } },
+                    subtitle = "Bundled English / Arabic confirmations. No Android TTS engine or internet required. Tap to test.",
+                    value = "Built-in offline voice",
+                    onClick = { viewModel.testOfflineVoice() },
                 )
+            }
+            row {
+                ChoiceSetting(title = "Microphone input", subtitle = "Use the screen mic first. Change this if speech is faint or the input is silent.",
+                    value = microphone, onClick = { showMicrophoneChoice = true })
+            }
+        }
+        SettingsSection("Voice and command test") {
+            row {
+                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    if (com.bydassistantng.util.CarVoiceAssistant.state(context) == com.bydassistantng.util.CarVoiceAssistant.State.ON) {
+                        Text("BYD's voice assistant is also enabled. It may take the microphone when you press the wheel button. Turn it off in Car settings when using this app's wheel trigger.", color = MaterialTheme.colorScheme.error)
+                    }
+                    SettingButton(label = "Test offline voice", onClick = { viewModel.testOfflineVoice() })
+                    Text(diagnostics, style = MaterialTheme.typography.bodyMedium)
+                    OutlinedTextField(value = commandText, onValueChange = { commandText = it }, label = { Text("Type a car command to test without the microphone") }, modifier = Modifier.fillMaxWidth())
+                    SettingButton(label = "Run this command", onClick = { viewModel.testOfflineCommand(commandText) })
+                }
             }
         }
     }

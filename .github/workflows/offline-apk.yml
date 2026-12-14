@@ -1,4 +1,4 @@
-name: BYD COMMAND ASSIST APK
+name: BYD Commands APK
 on:
   workflow_dispatch:
   push:
@@ -37,6 +37,11 @@ jobs:
           path: |
             app/src/main/assets
           key: ${{ steps.offline-cache.outputs.cache-primary-key }}
+      - name: Generate bundled bilingual voice and real spoken-command fixtures
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y espeak-ng ffmpeg
+          python3 tools/prepare-voice.py
       - name: Install Android build tools
         run: |
           sdkmanager --list --channel=3 | grep -E 'platforms;|build-tools;|cmdline-tools;' || true
@@ -78,6 +83,7 @@ jobs:
             *.kts
             *.properties
             tools/prepare-offline.ps1
+            tools/prepare-voice.py
             tools/verify-offline-apk.ps1
             LICENSE
             NOTICE.md

@@ -63,4 +63,64 @@ class OfflineRuntimeTest {
         assertTrue(context.assets.list("chat").isNullOrEmpty())
         assertFalse(java.io.File(context.filesDir, "offline-models/chat").exists())
     }
+
+    private fun pcm(bytes: ByteArray): ByteArray {
+        require(String(bytes, 0, 4, Charsets.US_ASCII) == "RIFF")
+        val buffer = java.nio.ByteBuffer.wrap(bytes).order(java.nio.ByteOrder.LITTLE_ENDIAN)
+        var offset = 12
+        while (offset + 8 <= bytes.size) {
+            val id = String(bytes, offset, 4, Charsets.US_ASCII)
+            val size = buffer.getInt(offset + 4)
+            require(size >= 0 && offset + 8L + size <= bytes.size)
+            if (id == "fmt ") {
+                assertEquals(1, buffer.getShort(offset + 8).toInt())
+                assertEquals(1, buffer.getShort(offset + 10).toInt())
+                assertEquals(16000, buffer.getInt(offset + 12))
+                assertEquals(16, buffer.getShort(offset + 22).toInt())
+            }
+            if (id == "data") return bytes.copyOfRange(offset + 8, offset + 8 + size)
+            offset += 8 + size + size % 2
+        }
+        error("No PCM audio in fixture")
+    }
+
+    @Test fun actualSpokenEnglishCommandsResolveToTheRequestedControls() {
+        val backend = session()
+        val unpack = OfflineSession::class.java.getDeclaredMethod("unpack", String::class.java).apply { isAccessible = true }
+        val directory = unpack.invoke(backend, "model-en") as java.io.File
+        val fixtures = linkedMapOf(
+            "ac_on" to OfflineCommands.Action.Vehicle("ac.power", "on"),
+            "ac_off" to OfflineCommands.Action.Vehicle("ac.power", "off"),
+            "driver_open" to OfflineCommands.Action.Vehicle("window.driver", "open"),
+            "driver_close" to OfflineCommands.Action.Vehicle("window.driver", "close"),
+            "volume_down" to OfflineCommands.Action.Volume(-2),
+        )
+        val assets = InstrumentationRegistry.getInstrumentation().context.assets
+        Model(directory.absolutePath).use { model ->
+            for ((name, expected) in fixtures) {
+                val audio = assets.open("spoken/$name.wav").use { pcm(it.readBytes()) }
+                val heard = CommandSpeech.recognize(model, com.bydassistantng.data.AssistantLanguage.ENGLISH, audio)
+                android.util.Log.i("OfflineRuntimeTest", "Spoken $name: $heard")
+                assertTrue("$name was rejected: $heard", heard.accepted)
+                assertEquals("Wrong spoken intent for $name: $heard", expected, OfflineCommands.parse(heard.text))
+            }
+            for (name in listOf("negated_ac", "negated_window", "unrelated")) {
+                val audio = assets.open("spoken/$name.wav").use { pcm(it.readBytes()) }
+                val heard = CommandSpeech.recognize(model, com.bydassistantng.data.AssistantLanguage.ENGLISH, audio)
+                android.util.Log.i("OfflineRuntimeTest", "Rejection $name: $heard")
+                val action = if (heard.accepted) OfflineCommands.parse(heard.text) else null
+                assertTrue("Unsafe action for $name: $heard -> $action", action == null || action == OfflineCommands.Action.Unclear)
+            }
+            assertFalse(CommandSpeech.recognize(model, com.bydassistantng.data.AssistantLanguage.ENGLISH, ByteArray(32000)).accepted)
+        }
+    }
+
+    @Test fun builtInVoicePlaysWithoutAnyAndroidTtsEngine(): Unit = runBlocking {
+        val voice = BundledVoice(context)
+        for (language in listOf("en", "ar")) {
+            val data = context.assets.open("voice/$language/voice_test.wav").use { pcm(it.readBytes()) }
+            assertTrue("Bundled $language voice is silent", CommandSpeech.rms(data) > 100)
+            assertTrue("Bundled $language voice playback failed", voice.play(BundledVoice.Cue.VOICE_TEST, language == "ar"))
+        }
+    }
 }

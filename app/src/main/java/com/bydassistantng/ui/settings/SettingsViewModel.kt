@@ -60,6 +60,7 @@ private const val KEY_CAPTURE_TIMEOUT_MS = 60_000L
 
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
+    private val offlineSession: com.bydassistantng.offline.OfflineSession,
     @ApplicationContext private val context: Context,
     private val secureCredentials: SecureCredentials,
     private val preferencesRepository: PreferencesRepository,
@@ -72,6 +73,9 @@ class SettingsViewModel @Inject constructor(
     exteriorSpeaker: Optional<ExteriorSpeaker>,
     driveModes: Optional<DriveModeSwitch>,
 ) : ViewModel() {
+    val offlineAudioDiagnostic = offlineSession.diagnostic
+    fun testOfflineVoice() = offlineSession.testVoice()
+    fun testOfflineCommand(text: String) = offlineSession.runTypedCommand(text)
     private val _appLanguage = MutableStateFlow(AppLanguage.choice(context))
     /** The language of the app's own screens (not the one the assistant speaks). */
     val appLanguage: StateFlow<AppLanguageChoice> = _appLanguage.asStateFlow()

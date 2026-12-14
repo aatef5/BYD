@@ -1,0 +1,101 @@
+package com.bydassistantng.offline
+
+import com.bydassistantng.data.AssistantLanguage
+import com.bydassistantng.vehicle.*
+import kotlinx.serialization.json.*
+import org.vosk.Model
+import org.vosk.Recognizer
+import kotlin.math.sqrt
+
+/** English's small model supports a dynamic command vocabulary; the static Arabic model does not. */
+@androidx.annotation.Keep
+object CommandSpeech {
+    data class Heard(val text: String, val confidence: Double, val accepted: Boolean)
+
+    private val smallNumbers = listOf("zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine",
+        "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen")
+    private fun number(n: Int): String = if (n < 20) smallNumbers[n] else
+        (if (n < 30) "twenty" else "thirty") + if (n % 10 == 0) "" else " ${smallNumbers[n % 10]}"
+
+    fun englishGrammar(): String {
+        val phrases = linkedSetOf("[unk]", "cancel", "stop listening", "tell me a story", "what time is it")
+        for (ac in listOf("a c", "ac", "air conditioning", "air conditioner")) {
+            for (on in listOf("on", "off")) {
+                phrases += "turn $on $ac"; phrases += "turn $on the $ac"; phrases += "turn the $ac $on"
+                phrases += "do not turn $on $ac"; phrases += "don't turn $on the $ac"
+            }
+        }
+        for (side in listOf("driver", "drivers", "driver s", "passenger", "passengers", "passenger s")) {
+            for (verb in listOf("open", "close")) {
+                for (article in listOf("", "the ")) {
+                    phrases += "$verb $article$side window"
+                    phrases += "do not $verb $article$side window"
+                    phrases += "don't $verb $article$side window"
+                }
+            }
+        }
+        phrases += listOf("volume down", "volume up", "play music", "pause music", "next track", "previous track",
+            "open maps", "open navigation", "open youtube", "open spotify")
+        for (command in VehicleCommandRegistry.known) {
+            val labels = listOfNotNull(command.label, command.displayName).map { it.lowercase().replace("a/c", "a c") }
+            for (label in labels) when (val p = command.parameter) {
+                is VehicleParameter.FixedEnum -> for (key in p.options.keys) {
+                    when (key.lowercase()) {
+                        "on", "off" -> phrases += "turn ${key.lowercase()} $label"
+                        "open", "close" -> phrases += "${key.lowercase()} $label"
+                    }
+                }
+                is VehicleParameter.Range -> for (n in maxOf(0, p.min)..minOf(39, p.max)) phrases += "set $label to ${number(n)}"
+            }
+        }
+        return buildJsonArray { phrases.forEach { add(it) } }.toString()
+    }
+
+    fun recognize(model: Model, language: AssistantLanguage, pcm: ByteArray): Heard {
+        if (rms(pcm) < 40) return Heard("", 0.0, false)
+        val recognizer = if (language == AssistantLanguage.ENGLISH) Recognizer(model, 16000f, englishGrammar()) else Recognizer(model, 16000f)
+        recognizer.use {
+            it.setWords(true)
+            val results = mutableListOf<JsonObject>()
+            var offset = 0
+            while (offset < pcm.size) {
+                val count = minOf(3200, pcm.size - offset)
+                val part = pcm.copyOfRange(offset, offset + count)
+                if (it.acceptWaveForm(part, part.size)) results += Json.parseToJsonElement(it.result).jsonObject
+                offset += count
+            }
+            results += Json.parseToJsonElement(it.finalResult).jsonObject
+            val text = results.mapNotNull { r -> r["text"]?.jsonPrimitive?.content }.filter(String::isNotBlank).joinToString(" ")
+            val words = results.flatMap { r -> r["result"]?.jsonArray?.toList().orEmpty() }.map { w -> w.jsonObject }
+            val confidence = words.map { w -> w["conf"]?.jsonPrimitive?.doubleOrNull ?: 0.0 }.average().takeIf(Double::isFinite) ?: 0.0
+            val duration = words.sumOf { w -> (w["end"]?.jsonPrimitive?.doubleOrNull ?: 0.0) - (w["start"]?.jsonPrimitive?.doubleOrNull ?: 0.0) }
+            return Heard(text, confidence, text.isNotBlank() && !text.contains("[unk]") && confidence >= 0.72 && duration >= 0.20)
+        }
+    }
+
+    fun rms(pcm: ByteArray): Double {
+        if (pcm.size < 2) return 0.0
+        var sum = 0.0
+        for (i in 0 until pcm.size - 1 step 2) {
+            val sample = ((pcm[i].toInt() and 255) or (pcm[i + 1].toInt() shl 8)).toShort().toInt()
+            sum += sample.toDouble() * sample
+        }
+        return sqrt(sum / (pcm.size / 2))
+    }
+
+    /** Mono PCM16 resampling, used when a vendor microphone only opens reliably at 48 kHz. */
+    fun to16k(pcm: ByteArray, rate: Int): ByteArray {
+        if (rate == 16000) return pcm
+        val samples = pcm.size / 2
+        val out = ByteArray((samples.toLong() * 16000 / rate).toInt() * 2)
+        fun sample(i: Int): Int = ((pcm[i * 2].toInt() and 255) or (pcm[i * 2 + 1].toInt() shl 8)).toShort().toInt()
+        for (i in 0 until out.size / 2) {
+            val position = i.toDouble() * rate / 16000
+            val a = position.toInt().coerceAtMost(samples - 1)
+            val b = minOf(a + 1, samples - 1)
+            val value = (sample(a) + (sample(b) - sample(a)) * (position - a)).toInt().coerceIn(-32768, 32767)
+            out[i * 2] = value.toByte(); out[i * 2 + 1] = (value shr 8).toByte()
+        }
+        return out
+    }
+}

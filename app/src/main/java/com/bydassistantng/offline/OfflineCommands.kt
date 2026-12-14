@@ -17,9 +17,15 @@ object OfflineCommands {
         .lowercase(Locale.ROOT).replace(Regex("[\\u064B-\\u065F\\u0670\\u0640]"), "")
         .replace('أ', 'ا').replace('إ', 'ا').replace('آ', 'ا').replace('ى', 'ي')
         .map { c -> if (c in '٠'..'٩') '0' + (c - '٠') else c }.joinToString("")
+        .replace("a.c.", "ac").replace("a/c", "ac")
+        .replace(Regex("\\ba\\s+c\\b"), "ac")
+        .replace(Regex("\\bair condition(?:er|ing)\\b"), "ac")
+        .replace(Regex("\\b(driver|passenger)(?:['’]s| s|s)\\b"), "$1")
         .replace(Regex("[،,!?؟]"), " ").replace(Regex("\\s+"), " ").trim().trimEnd('.')
 
     private val phrases = mapOf(
+        "turn the ac on" to Action.Vehicle("ac.power", "on"),
+        "turn the ac off" to Action.Vehicle("ac.power", "off"),
         "turn on ac" to Action.Vehicle("ac.power", "on"),
         "turn on the ac" to Action.Vehicle("ac.power", "on"),
         "شغل التكييف" to Action.Vehicle("ac.power", "on"),

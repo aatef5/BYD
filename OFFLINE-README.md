@@ -1,45 +1,58 @@
-# BYD COMMAND ASSIST Commands
+# BYD COMMAND ASSIST Commands 1.3.2
 
-Separate offline car-command edition of BYD Assistant NG. Application ID:
-`com.bydcommandassist.commands`. Installs alongside BYD COMMAND ASSIST with AI conversation.
+Offline car commands, English/Arabic recognition and Egyptian command phrases.
+Package: com.bydcommandassist.commands. Based on BYD Assistant NG; original home layout/theme retained.
+No Qwen model or general AI conversation. Original vehicle registry, restrictions and controller retained.
 
-The original home screen, microphone, navigation, theme and car settings are retained.
-Assistant settings show the offline speech controls. Conversation, memory and live-broadcast
-categories are omitted. No Qwen model, GGUF file or llama.cpp conversation engine is packaged.
-Unrecognized requests receive command examples; there is no general AI conversation.
+## Voice and recognition corrections
 
-Offline commands include supported HVAC/window controls, volume, media and app opening.
-They reuse the original registry, controller, value validation and permission checks.
-Examples: “turn on AC”, “volume down”, “open driver window”, “شغل التكييف”, “وطي الصوت”,
-“افتح شباك السواق”, “ظبط درجة حرارة التكييف على اتنين وعشرين”. Unsupported or ambiguous
-requests are rejected rather than guessed. Actual controls depend on firmware and permissions.
+- Built-in English/Arabic status recordings, generated at build time with eSpeak NG. Android TTS is
+  not required. These are short synthetic confirmations; detailed control results remain on screen.
+- A ready voice plays after the model/microphone is prepared. Wait for it before speaking.
+- MIC input at 48 kHz with software conversion to 16 kHz and a 16 kHz fallback. Optional input choices
+  are available in Assistant settings. Android microphone-silencing detection reports shared-input errors.
+- English command vocabulary, unknown-word/confidence rejection and proper handling of A C / air conditioning
+  and driver's / drivers / driver s window. No fuzzy conversion of arbitrary speech into vehicle commands.
+- Voice test, editable command test, recognized text, confidence, microphone levels, route and dispatch
+  results in Assistant settings. Speaking status only appears during actual playback and ends afterward.
 
-Choose Arabic or English in Settings → Assistant → Reply language. Auto follows the app language.
-Egyptian phrases are included, but the Arabic recognition model is general Arabic rather than
-a model trained specifically for Egyptian dialect. Spoken confirmations require an installed
-offline Android TTS voice; text feedback remains available.
+## First test on the Qin Plus
 
-## Build and verification
+1. Uninstall the old commands-only prototype if Android reports a signature conflict. This removes its
+   local settings/data. The CI test certificate can differ between builds. Install 1.3.2 and restore
+   microphone, accessibility and local ADB permissions.
+2. In Assistant settings select English for English commands or Arabic for Arabic/Egyptian commands.
+   Auto follows the app language; it does not detect the spoken language automatically.
+3. Press Test offline voice and check the car's media volume/output. No TTS installation is needed.
+4. Test the on-screen microphone first. Wait for Ready, then say Turn on AC or Open driver's window.
+5. For the wheel button, turn off the other assistant using the existing Car settings control. A screenshot
+   from this Qin Plus showed BYD's own voice assistant enabled on the same trigger. The app does not
+   automatically disable it. Enable only the desired edition's accessibility service for this trigger.
+6. If voice recognition fails, read Heard, confidence and microphone levels in Assistant settings.
+   Try the other microphone inputs. Run a typed command to test the car link independently of recognition.
+   A refused/unconfirmed controller result is displayed, never invented as success.
 
-The commands-only branch builds through the BYD COMMAND ASSIST APK workflow. It packages the
-English/Arabic Vosk models, verifies that both models exist and rejects any GGUF/chat engine
-inside the APK. Models require internet on the build computer, not for command recognition.
-The app retains INTERNET permission for the original local ADB vehicle connection and optional
-app update features. It is not an OS-enforced network sandbox.
+## Build and tests
 
-Cloud runtime checks use the minified release: JNA initialization, both speech models, truthful
-volume read-back, rejection of conversation requests, and the original screens/microphone.
-The community DiLink cockpit on Android Automotive is not BYD firmware. No Qin Plus or other
-real vehicle control testing has been performed; universal BYD compatibility is not established.
+The commands-only branch builds with GitHub Actions. tools/prepare-offline.ps1 downloads Vosk speech
+models; tools/prepare-voice.py generates bundled prompts and independent synthetic spoken-command WAV
+fixtures using espeak-ng and ffmpeg. Build dependencies/models need internet; runtime recognition,
+matching and voice prompts do not. INTERNET permission remains for the original local ADB link and
+optional updater. This is not a network sandbox.
 
-Install for the primary head-unit user, grant microphone access, configure the original local ADB
-link for vehicle commands, and select this app's accessibility service for the wheel trigger.
-Only one assistant should own the same wheel trigger. Test comfort controls while parked.
-Allow several GB of storage for the APK, unpacked speech models and runtime working memory.
+Minified-release tests include English spoken audio → Vosk → exact control intent for AC on/off,
+driver window open/close and volume. Negated/unrelated requests and silence must not dispatch controls.
+English/Arabic model initialization and built-in voice playback are also exercised. APK checks require
+all voice clips and reject conversation models/engines. Generated fixtures and prompts are included
+in the matching source archive with their generation script.
 
-This prototype uses CI debug signing. Future updates with a different certificate can require
-uninstalling this commands-only edition first, deleting its local data. Its package differs from
-the AI edition and the original BYD Assistant NG.
+These synthetic audio tests and cloud Android Automotive checks do not reproduce the Qin Plus mic,
+accent, cabin noise, physical speakers or BYD HAL. The Arabic model remains general Arabic, not a
+dedicated Egyptian model. Arabic acoustic accuracy and real vehicle controls require head-unit testing.
+Only the English small model supports this dynamic vocabulary; the static Arabic model is not given
+an unsupported grammar. Universal BYD compatibility is not established.
 
-GPL-3.0 app source, LICENSE, NOTICE.md and model attribution are retained. Vosk speech models use
-Apache-2.0. See tools/prepare-offline.ps1 for model downloads and packaged attribution.
+GPL-3.0 source, LICENSE and NOTICE.md retained. Vosk models use Apache-2.0. Voice-generation attribution
+is included in assets/voice/ATTRIBUTION.txt. Keep several GB free for models and installation.
+
+[Release and APK](https://github.com/aatef5/BYD/releases/tag/v1.3.2-car-commands)

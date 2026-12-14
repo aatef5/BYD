@@ -84,7 +84,7 @@ class WheelKeyService : AccessibilityService(), GreetingHost {
     @Inject lateinit var audioRecorder: AudioRecorder
     @Inject lateinit var conversationController: ConversationController
     @Inject lateinit var liveConversationController: LiveConversationController
-    @Inject lateinit var ttsEngine: TextToSpeechEngine
+    @Inject lateinit var ttsEngine: dagger.Lazy<TextToSpeechEngine>
     @Inject lateinit var earcons: Earcons
     @Inject lateinit var liveBroadcast: LiveBroadcast
     @Inject lateinit var offlineSession: com.bydassistantng.offline.OfflineSession
@@ -455,7 +455,7 @@ class WheelKeyService : AccessibilityService(), GreetingHost {
 
             // The older mode answers in text, which is only heard through the platform's speech engine. A unit without one (this
             // head unit has none) would record the driver for several seconds and then say nothing: say it could not connect.
-            if (!ttsEngine.canSpeak()) {
+            if (!ttsEngine.get().canSpeak()) {
                 AppLogger.log(TAG, "Live unavailable ($failure) and this unit cannot speak a text — telling the driver instead of recording")
                 signalFailure(liveConversationController.lastStartMessage)
                 return@launch
@@ -489,7 +489,7 @@ class WheelKeyService : AccessibilityService(), GreetingHost {
             handler.postDelayed({ banner.hide() }, CLASSIC_ANSWER_SHOWN_MS)
             // The classic path only ever gets text back — Live produces real audio output itself,
             // so only this fallback path still needs a local TTS call.
-            toSpeak?.let { ttsEngine.speak(it.text, it.language) }
+            toSpeak?.let { ttsEngine.get().speak(it.text, it.language) }
         }
     }
 
