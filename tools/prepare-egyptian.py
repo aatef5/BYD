@@ -39,7 +39,7 @@ for cue, text in prompts.items():
         target = root / f'app/src/main/assets/voice/ar/{cue}.wav'
         subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', str(path), '-ar', '16000', '-ac', '1', '-c:a', 'pcm_s16le', str(target)], check=True)
     print(f'Egyptian synthetic speech: {cue}, {len(audio)/24000:.2f}s', flush=True)
-for name, text in [('egy_window', 'اِفْتَح شُبَّاك السَّوَّاق'), ('egy_ac', 'شَغَّل التَّكْيِيف'), ('egy_volume', 'وَطِّي الصُّوت')]:
+for name, text in [('egy_window', 'اِفْتَح شُبَّاك السَّوَّاق'), ('egy_ac', 'شَغِّل التَّكْيِيف'), ('egy_volume', 'وَطِّي الصُّوت')]:
     phonemes = g2p(text)
     with torch.no_grad(): audio = model(phonemes, voice[len(phonemes) - 1])
     with tempfile.TemporaryDirectory() as temporary:
