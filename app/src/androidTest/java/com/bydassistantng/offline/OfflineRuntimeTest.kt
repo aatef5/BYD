@@ -120,6 +120,30 @@ class OfflineRuntimeTest {
         }
     }
 
+    @Test fun actualSpokenArabicWindowAndVolumeCommands() {
+        val unpack = OfflineSession::class.java.getDeclaredMethod("unpack", String::class.java).apply { isAccessible = true }
+        val directory = unpack.invoke(session(), "model-ar") as java.io.File
+        val assets = InstrumentationRegistry.getInstrumentation().context.assets
+        Model(directory.absolutePath).use { model ->
+            for ((name, expected) in mapOf("ar_window" to OfflineCommands.Action.Vehicle("window.driver", "open"),
+                "ar_volume" to OfflineCommands.Action.Volume(-2))) {
+                val heard = CommandSpeech.recognize(model, com.bydassistantng.data.AssistantLanguage.ARABIC,
+                    assets.open("spoken/$name.wav").use { pcm(it.readBytes()) })
+                android.util.Log.i("OfflineRuntimeTest", "Arabic $name: $heard")
+                assertTrue("$name: $heard", heard.accepted)
+                assertEquals(expected, OfflineCommands.parse(heard.text))
+            }
+        }
+    }
+
+    @Test fun readinessIsAShortChimeAndNotASpokenPhrase() {
+        val en = context.assets.open("voice/en/ready.wav").use { pcm(it.readBytes()) }
+        val ar = context.assets.open("voice/ar/ready.wav").use { pcm(it.readBytes()) }
+        assertArrayEquals(en, ar)
+        assertEquals(9600, en.size) // 300 ms, 16 kHz mono PCM16
+        assertTrue(CommandSpeech.rms(en) > 100)
+    }
+
     @Test fun builtInVoicePlaysWithoutAnyAndroidTtsEngine(): Unit = runBlocking {
         val voice = BundledVoice(context)
         for (language in listOf("en", "ar")) {

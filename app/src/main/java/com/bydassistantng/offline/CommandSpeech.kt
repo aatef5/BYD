@@ -18,7 +18,7 @@ object CommandSpeech {
     private fun number(n: Int): String = if (n < 20) smallNumbers[n] else
         (if (n < 30) "twenty" else "thirty") + if (n % 10 == 0) "" else " ${smallNumbers[n % 10]}"
 
-    fun englishGrammar(): String {
+    fun englishGrammar(naturalWording: Boolean = true): String {
         val phrases = linkedSetOf("[unk]", "cancel", "stop listening", "tell me a story", "what time is it")
         for (ac in listOf("a c", "ac", "air conditioning", "air conditioner")) {
             for (on in listOf("on", "off")) {
@@ -49,6 +49,7 @@ object CommandSpeech {
                 is VehicleParameter.Range -> for (n in maxOf(0, p.min)..minOf(39, p.max)) phrases += "set $label to ${number(n)}"
             }
         }
+        if (!naturalWording) return buildJsonArray { phrases.forEach { add(it) } }.toString()
         // Preserve the old vocabulary, while letting the decoder hear polite requests and
         // common paraphrases instead of turning their extra words into [unk].
         val natural = linkedSetOf<String>()
@@ -69,8 +70,18 @@ object CommandSpeech {
     }
 
     fun recognize(model: Model, language: AssistantLanguage, pcm: ByteArray): Heard {
+        val simple = decode(model, language, pcm, false)
+        if (language != AssistantLanguage.ENGLISH) return simple
+        // The smaller grammar is measurably better for short requests such as volume down.
+        // Keep it for established commands; use the wider grammar only for a rejected/unclear turn.
+        val action = if (simple.accepted) OfflineCommands.parse(simple.text) else null
+        if (action != null && action != OfflineCommands.Action.Unclear) return simple
+        return decode(model, language, pcm, true)
+    }
+
+    private fun decode(model: Model, language: AssistantLanguage, pcm: ByteArray, natural: Boolean): Heard {
         if (rms(pcm) < 40) return Heard("", 0.0, false)
-        val recognizer = if (language == AssistantLanguage.ENGLISH) Recognizer(model, 16000f, englishGrammar()) else Recognizer(model, 16000f)
+        val recognizer = if (language == AssistantLanguage.ENGLISH) Recognizer(model, 16000f, englishGrammar(natural)) else Recognizer(model, 16000f)
         recognizer.use {
             it.setWords(true)
             val results = mutableListOf<JsonObject>()
