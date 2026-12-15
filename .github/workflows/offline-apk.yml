@@ -42,6 +42,8 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y espeak-ng ffmpeg
           python3 -m pip install piper-tts==1.9.1
+          python3 -m pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+          python3 -m pip install kokoro==0.9.4 soundfile
           python3 tools/prepare-voice.py
       - name: Install Android build tools
         run: |
@@ -85,6 +87,7 @@ jobs:
             *.properties
             tools/prepare-offline.ps1
             tools/prepare-voice.py
+            tools/prepare-egyptian.py
             tools/verify-offline-apk.ps1
             LICENSE
             NOTICE.md

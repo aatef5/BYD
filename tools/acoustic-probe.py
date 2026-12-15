@@ -66,7 +66,7 @@ for name in ['ac_on','ac_off','driver_open','driver_close','volume_down','negate
         results.append(row)
         print(json.dumps(row), flush=True)
 arabic = Model(str(root/'app/src/main/assets/model-ar'))
-for name in ['ar_ac', 'ar_window', 'ar_volume']:
+for name in ['ar_ac', 'ar_window', 'ar_volume', 'egy_ac', 'egy_window', 'egy_volume']:
     with wave.open(str(root/f'app/src/androidTest/assets/spoken/{name}.wav')) as wav: pcm = wav.readframes(wav.getnframes())
     recognizer = KaldiRecognizer(arabic, 16000)
     recognizer.SetWords(True)

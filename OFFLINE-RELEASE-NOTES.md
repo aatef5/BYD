@@ -1,9 +1,8 @@
 # BYD COMMAND ASSIST Commands 1.3.3
 
 A short two-tone listening chime replaces the spoken readiness phrase. The microphone starts after
-it finishes. Replies use bundled neural-generated Piper recordings in English and Arabic, with no
-runtime TTS dependency or network. English uses LJSpeech; Arabic uses Kareem (Jordanian Arabic,
-not an Egyptian-specific voice). Model cards and provenance are included with the generated audio.
+it finishes. Replies use bundled neural-generated recordings in English and Egyptian Arabic, with no
+runtime TTS dependency or network. English uses Piper LJSpeech; Egyptian Arabic uses KemeTone (Cairene female voice). Model cards and provenance are included with the generated audio.
 
 Offline command understanding accepts polite requests and common paraphrases, including switching
 on A/C, rolling down an explicitly named window, lowering volume, and Egyptian polite prefixes.

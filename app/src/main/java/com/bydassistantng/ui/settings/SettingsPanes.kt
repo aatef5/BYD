@@ -104,8 +104,8 @@ internal fun AssistantPane(viewModel: SettingsViewModel) {
             row {
                 ChoiceSetting(
                     title = stringResource(R.string.voice_title),
-                    subtitle = "Bundled English / Arabic confirmations. No Android TTS engine or internet required. Tap to test.",
-                    value = "Built-in offline voice",
+                    subtitle = "Synthetic English / Egyptian Arabic confirmations. No Android TTS engine or internet required. Tap to test.",
+                    value = "English / مصري",
                     onClick = { viewModel.testOfflineVoice() },
                 )
             }

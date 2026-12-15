@@ -7,6 +7,7 @@ import wave
 import struct
 import math
 import urllib.request
+import sys
 from piper_tts import PiperVoice
 
 root = Path(__file__).resolve().parent.parent
@@ -87,10 +88,13 @@ for name, text in fixtures:
     synthesize(text, 'en-us', root / f'app/src/androidTest/assets/spoken/{name}.wav', 145)
 synthesize('Turn on A C.', 'en-us', root / 'app/src/androidTest/assets/spoken/ac_on_48k.wav', 145, 48000)
 
+subprocess.run([sys.executable, str(root / 'tools/prepare-egyptian.py')], check=True)
 (root / 'app/src/main/assets/voice/ATTRIBUTION.txt').write_text(
     'Fixed prompts authored for BYD COMMAND ASSIST. Generated at build time with Piper 1.9.1 (GPL-3.0).\n'
     'https://github.com/OHF-Voice/piper1-gpl ; only generated WAV files are included in the APK.\n'
     f'Voice source: https://huggingface.co/rhasspy/piper-voices/tree/{revision} (repository MIT metadata; individual model cards attached).\n'
-    'English: LJSpeech (public-domain dataset). Arabic: Kareem ar_JO (Jordanian Arabic, not an Egyptian-specific voice).\n'
+    'English: LJSpeech (public-domain dataset). Egyptian Arabic: KemeTone, Apache-2.0, built on Kokoro/Nabra.\n'
+    'https://huggingface.co/Rabe3/kemetone/tree/9d65fab8cd71bc31a248e53bd18fe94941753aa6\n'
+    'Kareem ar_JO is used only for independent Arabic recognition regression fixtures, not production speech.\n'
     'Readiness tone uses the original NG listening frequencies. Recognition fixtures use independent eSpeak NG synthesis.\n', encoding='utf8')
 print('Prepared audible bilingual prompts and spoken regression fixtures.')
