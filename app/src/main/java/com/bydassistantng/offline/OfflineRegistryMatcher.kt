@@ -27,7 +27,7 @@ object OfflineRegistryMatcher {
     }
 
     fun match(input: String, commands: List<VehicleCommand> = VehicleCommandRegistry.known): OfflineCommands.Action.Vehicle? {
-        val text = normalized(input).removePrefix("please ").removePrefix("لو سمحت ")
+        val text = OfflineCommands.commandWording(input)
         val matches = mutableListOf<OfflineCommands.Action.Vehicle>()
         for (command in commands) {
             val labels = listOfNotNull(command.label, command.labelAr, command.displayName).flatMap { label ->

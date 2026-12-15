@@ -4,6 +4,17 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class OfflineCommandsTest {
+    @Test fun naturalRequestsKeepTheirTargetAndNegation() {
+        for (text in listOf("Could you please switch on the air conditioning?", "switch the AC on please"))
+            assertEquals(text, OfflineCommands.Action.Vehicle("ac.power", "on"), OfflineCommands.parse(text))
+        assertEquals(OfflineCommands.Action.Vehicle("window.driver", "open"), OfflineCommands.parse("can you roll down the driver's window for me"))
+        assertEquals(OfflineCommands.Action.Vehicle("window.passenger", "close"), OfflineCommands.parse("please raise the passenger window"))
+        assertEquals(OfflineCommands.Action.Vehicle("ac.power", "on"), OfflineCommands.parse("ممكن تشغل التكييف"))
+        assertEquals(OfflineCommands.Action.Vehicle("window.driver", "open"), OfflineCommands.parse("لو سمحت افتحلي شباك السائق"))
+        assertEquals(OfflineCommands.Action.Volume(-2), OfflineCommands.parse("could you turn down the volume please"))
+        for (text in listOf("please do not switch on the AC", "could you not open driver window", "ممكن متفتحش شباك السواق", "lower the driver window and open passenger window"))
+            assertEquals(text, OfflineCommands.Action.Unclear, OfflineCommands.parse(text))
+    }
     @Test fun spokenAcLettersAndPossessiveWindowsAreAccepted() {
         assertEquals(OfflineCommands.Action.Vehicle("ac.power", "on"), OfflineCommands.parse("turn on a c"))
         assertEquals(OfflineCommands.Action.Vehicle("ac.power", "on"), OfflineCommands.parse("turn on air conditioning"))

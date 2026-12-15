@@ -49,6 +49,22 @@ object CommandSpeech {
                 is VehicleParameter.Range -> for (n in maxOf(0, p.min)..minOf(39, p.max)) phrases += "set $label to ${number(n)}"
             }
         }
+        // Preserve the old vocabulary, while letting the decoder hear polite requests and
+        // common paraphrases instead of turning their extra words into [unk].
+        val natural = linkedSetOf<String>()
+        for (side in listOf("driver", "drivers", "passenger", "passengers")) {
+            for (verb in listOf("roll down", "roll up", "lower", "raise")) natural += "$verb the $side window"
+        }
+        for (ac in listOf("a c", "air conditioning")) for (state in listOf("on", "off")) {
+            natural += "switch $state the $ac"; natural += "switch the $ac $state"
+        }
+        natural += listOf("lower the volume", "reduce the volume", "turn down the volume", "raise the volume", "increase the volume", "turn up the volume")
+        phrases += natural
+        val requests = phrases.filter { !it.contains("[unk]") && !it.startsWith("do not") && !it.startsWith("don't") }.toList()
+        for (request in requests) {
+            for (prefix in listOf("please", "can you", "could you", "could you please")) phrases += "$prefix $request"
+            phrases += "$request please"; phrases += "$request for me"
+        }
         return buildJsonArray { phrases.forEach { add(it) } }.toString()
     }
 

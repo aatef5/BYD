@@ -64,7 +64,7 @@ internal fun AssistantPane(viewModel: SettingsViewModel) {
     if (showMicrophoneChoice) {
         ChoiceDialog(
             title = "Microphone input",
-            options = listOf(ChoiceOption("mic", "Car default microphone (recommended)"), ChoiceOption("builtin", "Built-in microphone"), ChoiceOption("mic16", "Compatibility microphone (16 kHz)"), ChoiceOption("recognition", "Android voice-recognition input")),
+            options = listOf(ChoiceOption("mic", "Car default microphone (recommended)"), ChoiceOption("ng_live", "NG Live voice-processed microphone (16 kHz)"), ChoiceOption("builtin", "Built-in microphone"), ChoiceOption("mic16", "Compatibility microphone (16 kHz)"), ChoiceOption("recognition", "Android voice-recognition input")),
             selectedKey = microphone,
             onSelect = { key -> microphone = key; audioSettings.edit().putString("microphone", key).apply(); showMicrophoneChoice = false },
             onDismiss = { showMicrophoneChoice = false },
@@ -96,7 +96,7 @@ internal fun AssistantPane(viewModel: SettingsViewModel) {
             row {
                 ChoiceSetting(
                     title = stringResource(R.string.assistant_language_title),
-                    subtitle = stringResource(R.string.assistant_language_hint),
+                    subtitle = "Recognition and reply language. Choose Arabic for العربية والمصري, even with an English interface. Auto follows the interface; it does not detect the spoken language.",
                     value = language.label(),
                     onClick = { showLanguageChoice = true },
                 )

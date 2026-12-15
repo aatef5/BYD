@@ -1,22 +1,26 @@
-# BYD COMMAND ASSIST Commands 1.3.2 — voice and recognition fixes
+# BYD COMMAND ASSIST Commands 1.3.3
 
-Fixes the commands-only edition's dependency on an installed Android TTS engine. English/Arabic
-status recordings are now bundled and play locally. They are short synthetic prompts; full control
-details remain on screen. A ready prompt tells you when to speak.
+A short two-tone listening chime replaces the spoken readiness phrase. The microphone starts after
+it finishes. Replies use bundled neural-generated Piper recordings in English and Arabic, with no
+runtime TTS dependency or network. English uses LJSpeech; Arabic uses Kareem (Jordanian Arabic,
+not an Egyptian-specific voice). Model cards and provenance are included with the generated audio.
 
-Uses MIC input with 48 kHz → 16 kHz conversion and alternate input choices. Adds English command
-vocabulary, confidence/unknown rejection, and support for AC spoken as A C and driver's window.
-No arbitrary fuzzy matching or new BYD signal IDs. Adds a voice test, typed command test and
-recognition/input/dispatch diagnostics. Speaking state ends when playback ends.
+Offline command understanding accepts polite requests and common paraphrases, including switching
+on A/C, rolling down an explicitly named window, lowering volume, and Egyptian polite prefixes.
+This is bounded local command parsing, not Gemini or general AI conversation. Unknown, ambiguous,
+negated and multi-control requests still require a clearer command.
 
-Test with the screen microphone first. For the wheel trigger, turn off the other assistant in Car
-settings; this Qin Plus had BYD's own assistant enabled on the same trigger. Choose English or Arabic
-explicitly and wait for Ready. Auto follows the app language.
+Choose Arabic explicitly to recognize Arabic or Egyptian speech while keeping the UI in English.
+Auto follows the interface language and does not detect the spoken language. The setting now states
+this clearly. The general Arabic Vosk model remains; accent/cabin accuracy requires testing in the car.
 
-Publication requires build/unit/APK checks and release runtime tests, including synthetic spoken
-English commands, rejection tests and bilingual bundled playback. These do not validate your actual
-microphone, accent, cabin noise, speakers or physical car controls. The Arabic model is general Arabic.
+Adds an optional NG Live microphone profile: VOICE_COMMUNICATION, then VOICE_RECOGNITION,
+16 kHz first. The current working MIC default is preserved. These input types select Android's audio
+path, not a different physical microphone. Compare diagnostics in the car before choosing a profile.
 
-Package remains com.bydcommandassist.commands. If the new test certificate prevents an upgrade,
-uninstall only the older commands-only prototype first; this clears its data and requires permission/
-car-link setup again. Matching GPL-3.0 source and generation scripts are attached.
+The banner still closes after the local reply. No new car signal IDs or conversation model added.
+Cloud release tests cover minified runtime, independent synthetic English commands, natural wording,
+negative requests, local playback and original UI. They cannot validate actual cabin acoustics or car hardware.
+
+Package com.bydcommandassist.commands. CI prototype signing may require uninstalling only the older
+commands-only app before installation; this clears setup. Source and build scripts accompany the APK.

@@ -65,7 +65,7 @@ class OfflineSession @Inject constructor(
             try {
                 chooseLanguage()
                 _status.value = TurnStatus.Thinking
-                _diagnostic.value = "Preparing ${language.name.lowercase()} recognition. Wait for the ready voice."
+                _diagnostic.value = "Preparing ${language.name.lowercase()} recognition. Wait for the chime. For Arabic speech choose Arabic in Assistant settings."
                 val heard = capture()
                 if (!heard.accepted) {
                     val message = words("I did not hear a clear command. Heard: ${heard.text.ifBlank { "(silence)" }}. Try again after the ready voice.",
@@ -127,14 +127,21 @@ class OfflineSession @Inject constructor(
         Model(directory.absolutePath).use { model ->
             val audio = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
             val mode = context.getSharedPreferences("offline_audio", Context.MODE_PRIVATE).getString("microphone", "mic")
-            val source = if (mode == "recognition") MediaRecorder.AudioSource.VOICE_RECOGNITION else MediaRecorder.AudioSource.MIC
+            val sources = when (mode) {
+                "ng_live" -> listOf(MediaRecorder.AudioSource.VOICE_COMMUNICATION, MediaRecorder.AudioSource.VOICE_RECOGNITION)
+                "recognition" -> listOf(MediaRecorder.AudioSource.VOICE_RECOGNITION)
+                else -> listOf(MediaRecorder.AudioSource.MIC)
+            }
             var opened: AudioRecord? = null
-            for (rate in if (mode == "mic16") listOf(16000, 48000) else listOf(48000, 16000)) {
+            var source = sources.first()
+            sourceLoop@ for (candidateSource in sources) {
+            for (rate in if (mode in listOf("mic16", "ng_live")) listOf(16000, 48000) else listOf(48000, 16000)) {
                 val minimum = AudioRecord.getMinBufferSize(rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
                 if (minimum <= 0) continue
-                val candidate = runCatching { AudioRecord(source, rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, maxOf(minimum * 2, rate / 2)) }.getOrNull() ?: continue
-                if (candidate.state == AudioRecord.STATE_INITIALIZED) { opened = candidate; break }
+                val candidate = runCatching { AudioRecord(candidateSource, rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, maxOf(minimum * 2, rate / 2)) }.getOrNull() ?: continue
+                if (candidate.state == AudioRecord.STATE_INITIALIZED) { opened = candidate; source = candidateSource; break@sourceLoop }
                 candidate.release()
+            }
             }
             val recorder = checkNotNull(opened) { "Microphone could not initialize. Try a different microphone input in Assistant settings." }
             val focus = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
@@ -148,7 +155,7 @@ class OfflineSession @Inject constructor(
                     gain = runCatching { if (AutomaticGainControl.isAvailable()) AutomaticGainControl.create(recorder.audioSessionId)?.also { it.setEnabled(true) } else null }.getOrNull()
                     suppressor = runCatching { if (NoiseSuppressor.isAvailable()) NoiseSuppressor.create(recorder.audioSessionId)?.also { it.setEnabled(true) } else null }.getOrNull()
                 }
-                check(speaker.play(BundledVoice.Cue.READY, language == AssistantLanguage.ARABIC)) { "Ready voice could not play. Check media audio output." }
+                check(speaker.play(BundledVoice.Cue.READY, language == AssistantLanguage.ARABIC)) { "Listening chime could not play. Check media audio output." }
                 val focusResult = audio.requestAudioFocus(focus)
                 recorder.startRecording()
                 check(recorder.recordingState == AudioRecord.RECORDSTATE_RECORDING) { "Microphone did not start. Another assistant may be using it." }

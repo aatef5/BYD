@@ -21,7 +21,7 @@ class BundledVoice(private val context: Context) {
     suspend fun play(cue: Cue, arabic: Boolean, onStarted: () -> Unit = {}): Boolean = withContext(Dispatchers.Main.immediate) {
         stop()
         val asset = "voice/${if (arabic) "ar" else "en"}/${cue.name.lowercase()}.wav"
-        val file = File(context.cacheDir, asset.replace('/', '_'))
+        val file = File(context.cacheDir, "${com.bydassistantng.BuildConfig.VERSION_CODE}_" + asset.replace('/', '_'))
         if (!file.exists() || file.length() < 44) context.assets.open(asset).use { input -> file.outputStream().use { input.copyTo(it) } }
         val media = MediaPlayer()
         player = media

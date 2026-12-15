@@ -95,6 +95,9 @@ class OfflineRuntimeTest {
             "driver_open" to OfflineCommands.Action.Vehicle("window.driver", "open"),
             "driver_close" to OfflineCommands.Action.Vehicle("window.driver", "close"),
             "volume_down" to OfflineCommands.Action.Volume(-2),
+            "natural_ac" to OfflineCommands.Action.Vehicle("ac.power", "on"),
+            "natural_window" to OfflineCommands.Action.Vehicle("window.driver", "open"),
+            "natural_volume" to OfflineCommands.Action.Volume(-2),
         )
         val assets = InstrumentationRegistry.getInstrumentation().context.assets
         Model(directory.absolutePath).use { model ->

@@ -47,7 +47,7 @@ object OfflineCommands {
     ).mapKeys { normalize(it.key) }
 
     fun parse(input: String): Action? {
-        val text = normalize(input).removePrefix("please ").removePrefix("لو سمحت ")
+        val text = commandWording(input)
         phrases[text]?.let { return it }
         val window = Regex("(open|close|افتح|اقفل) (?:the )?(driver window|passenger window|شباك السواق|شباك الراكب|ازاز السواق|ازاز الراكب)").matchEntire(text)
         if (window != null) {
@@ -72,5 +72,28 @@ object OfflineCommands {
         // Incomplete car requests must not receive an invented success from the language model.
         if (Regex("تكييف|مكيف|شباك|شبابيك|ازاز|شنطه|شنطة|window|sunroof|trunk|temperature|volume|\\bac\\b").containsMatchIn(text)) return Action.Unclear
         return null
+    }
+
+    /** Bounded, local command language. Never remove negation or infer a target from context. */
+    fun commandWording(input: String): String {
+        var text = normalize(input)
+        val prefixes = listOf("please ", "could you please ", "can you please ", "would you please ",
+            "could you ", "can you ", "would you ", "لو سمحت ", "من فضلك ", "ممكن ")
+        repeat(3) { prefixes.firstOrNull { text.startsWith(it) }?.let { text = text.removePrefix(it) } }
+        for (suffix in listOf(" please", " for me", " لو سمحت", " من فضلك")) text = text.removeSuffix(suffix)
+        return text
+            .replace(Regex("^(تشغل|تفتح|تقفل) ")) { match -> when (match.groupValues[1]) { "تشغل" -> "شغل "; "تفتح" -> "افتح "; else -> "اقفل " } }
+            .replace(Regex("\\b(switch|put) (on|off)\\b"), "turn $2")
+            .replace(Regex("\\b(switch|put) the ac (on|off)\\b"), "turn the ac $2")
+            .replace(Regex("\\b(lower|roll down) (?:the )?(driver|passenger) window\\b"), "open $2 window")
+            .replace(Regex("\\b(raise|roll up) (?:the )?(driver|passenger) window\\b"), "close $2 window")
+            .replace(Regex("^(lower|reduce|turn down) (the )?(sound|volume)$"), "volume down")
+            .replace(Regex("^(raise|increase|turn up) (the )?(sound|volume)$"), "volume up")
+            .replace("شباك السائق", "شباك السواق").replace("نافذة السائق", "شباك السواق")
+            .replace("زجاج السائق", "شباك السواق").replace("زجاج السواق", "شباك السواق")
+            .replace("شباك الراكب الامامي", "شباك الراكب").replace("نافذة الراكب", "شباك الراكب")
+            .replace("شغللي ", "شغل ").replace("افتحلي ", "افتح ").replace("اقفللي ", "اقفل ")
+            .replace("شغل لي ", "شغل ").replace("افتح لي ", "افتح ").replace("اقفل لي ", "اقفل ")
+            .replace("التكييف ده", "التكييف")
     }
 }
